@@ -8,8 +8,8 @@
 # `capivaraos-branding` (ver ../rpm/capivaraos-branding.spec), análogo ao que
 # os hooks 0010-wallpaper e 0020-desktop faziam no live-build Debian.
 #
-# Este post-script cobre apenas o que não cabe num pacote RPM: idioma de
-# fallback e o atalho "Instalar CapivaraOS" na área de trabalho da sessão
+# Este post-script cobre apenas o que não cabe num pacote RPM: o
+# atalho "Instalar CapivaraOS" na área de trabalho da sessão
 # live.
 
 %post
@@ -79,16 +79,6 @@ done
 # VALIDAR sempre num install limpo: instalar em VM -> rodar 1 update de kernel ->
 # conferir a entrada nova (root+rootflags) e o boot.
 rm -f /etc/kernel/cmdline /usr/lib/kernel/cmdline
-
-# ── Idioma: pt_BR com fallback para en_US (equivalente ao
-# "update-locale LANGUAGE=pt_BR:en_US" do hook 0015-locales) ────────────────
-# A diretiva "lang pt_BR.UTF-8" do kickstart já grava LANG=pt_BR.UTF-8 em
-# /etc/locale.conf; adicionamos LANGUAGE para que traduções ausentes em
-# pt_BR caiam para en_US em vez de en_US "puro" sem fallback.
-if [ -f /etc/locale.conf ]; then
-    sed -i '/^LANGUAGE=/d' /etc/locale.conf
-fi
-echo 'LANGUAGE=pt_BR:en_US' >> /etc/locale.conf
 
 # ── Desativa o assistente de primeiro boot do Plasma (plasma-welcome) ───────
 # A tela "Iniciar configuração" do plasma-welcome usa um fundo de imagem
