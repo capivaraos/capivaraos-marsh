@@ -14,15 +14,15 @@ export PATH="$HOME/.local/bin:$PATH"
 export MISE_YES=1
 
 if [ "$#" -eq 0 ]; then
-    echo "Nenhuma linguagem informada."
+    echo "No language given."
     exit 1
 fi
 
 # --- Garante o mise instalado (idempotente) --------------------------------
 if ! command -v mise >/dev/null 2>&1; then
-    echo ">>> Instalando o mise (gerenciador de versões)"
+    echo ">>> Installing mise (version manager)"
     if ! curl -fsSL https://mise.run | sh; then
-        echo "ERRO: não consegui instalar o mise (verifique a conexão)."
+        echo "ERROR: could not install mise (check the connection)."
         exit 1
     fi
 fi
@@ -33,23 +33,23 @@ command -v "$MISE" >/dev/null 2>&1 || MISE=mise
 # --- Ativa o mise no shell do usuário (idempotente) ------------------------
 if ! grep -qF "mise activate bash" "$HOME/.bashrc" 2>/dev/null; then
     echo '' >> "$HOME/.bashrc"
-    echo '# CapivaraOS COS Dev Center — trilhas de linguagem (mise)' >> "$HOME/.bashrc"
+    echo '# CapivaraOS COS Dev Center — language tracks (mise)' >> "$HOME/.bashrc"
     echo 'eval "$("'"$MISE"'" activate bash)"' >> "$HOME/.bashrc"
 fi
 
 # --- Instala cada trilha selecionada ---------------------------------------
 rc=0
 for lang in "$@"; do
-    echo ">>> Instalando trilha: ${lang}"
+    echo ">>> Installing track: ${lang}"
     if ! "$MISE" use --global "${lang}@latest"; then
-        echo "AVISO: não consegui instalar a trilha '${lang}'."
+        echo "WARNING: could not install the track: ${lang}"
         rc=1
     fi
 done
 
 if [ "$rc" -eq 0 ]; then
-    echo ">>> Trilhas instaladas! Abra um novo terminal para começar a usá-las."
+    echo ">>> Tracks installed! Open a new terminal to start using them."
 else
-    echo ">>> Concluído com avisos — veja acima as trilhas que falharam."
+    echo ">>> Finished with warnings: see above which tracks failed."
 fi
 exit "$rc"

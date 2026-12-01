@@ -250,3 +250,315 @@ msgstr "Erro ao iniciar o processo ({error})."
 #, python-brace-format
 msgid "The operation ended with an error (code {code})."
 msgstr "A operação terminou com erro (código {code})."
+
+msgctxt "log"
+msgid "Installing system items (may ask for your password):"
+msgstr "Instalando itens de sistema (pode pedir sua senha):"
+
+msgctxt "log"
+msgid "ERROR: administrator helper not found:"
+msgstr "ERRO: helper de administrador não encontrado:"
+
+msgctxt "log"
+msgid "Installing the Cline extension in the editor"
+msgstr "Instalando a extensão Cline no editor"
+
+msgctxt "log"
+msgid "WARNING: could not install Cline in VS Code."
+msgstr "AVISO: não consegui instalar o Cline no VS Code."
+
+msgctxt "log"
+msgid "WARNING: could not install Cline in VSCodium."
+msgstr "AVISO: não consegui instalar o Cline no VSCodium."
+
+msgctxt "log"
+msgid "WARNING: no editor (code/codium) found for Cline."
+msgstr "AVISO: nenhum editor (code/codium) encontrado para o Cline."
+
+msgctxt "log"
+msgid "Starting Open WebUI (rootless container with podman)"
+msgstr "Subindo o Open WebUI (container rootless via podman)"
+
+msgctxt "log"
+msgid "Downloading the Open WebUI image (several GB; may take a while)"
+msgstr "Baixando a imagem do Open WebUI (vários GB; pode demorar)"
+
+msgctxt "log"
+msgid "WARNING: could not download the Open WebUI image."
+msgstr "AVISO: não consegui baixar a imagem do Open WebUI."
+
+msgctxt "log"
+msgid "       Common causes: unstable network or LOW DISK SPACE"
+msgstr "       Causas comuns: rede instável ou POUCO ESPAÇO em disco"
+
+msgctxt "log"
+msgid "       (the image is several GB: check with 'df -h'). You can"
+msgstr "       (a imagem tem vários GB — confira com 'df -h'). Dá para"
+
+msgctxt "log"
+msgid "       try again later; this does not affect the other items."
+msgstr "       tentar de novo depois; isso não afeta os demais itens."
+
+msgctxt "log"
+msgid "Open WebUI is running at http://localhost:3000"
+msgstr "Open WebUI no ar em http://localhost:3000"
+
+msgctxt "log"
+msgid "WARNING: the image was downloaded, but the container did not start."
+msgstr "AVISO: baixei a imagem, mas não consegui iniciar o container."
+
+msgctxt "log"
+msgid "       Check whether port 3000 is already in use."
+msgstr "       Verifique se a porta 3000 já está em uso."
+
+msgctxt "log"
+msgid "WARNING: podman not found; skipped Open WebUI."
+msgstr "AVISO: podman não encontrado; pulei o Open WebUI."
+
+msgctxt "log"
+msgid "Dev tools finished."
+msgstr "Ferramentas de dev concluídas."
+
+msgctxt "log"
+msgid "Installing gh and pre-commit (may ask for your password)"
+msgstr "Instalando gh e pre-commit (pode pedir sua senha)"
+
+msgctxt "log"
+msgid "Could not install gh/pre-commit."
+msgstr "Falha ao instalar gh/pre-commit."
+
+msgctxt "log"
+msgid "Sample pre-commit configuration saved to:"
+msgstr "Config de exemplo do pre-commit salva em:"
+
+msgctxt "log"
+msgid "Setting up the global git template:"
+msgstr "Configurando o template global do git:"
+
+msgctxt "log"
+msgid "WARNING: could not initialize the pre-commit template."
+msgstr "AVISO: não consegui inicializar o template do pre-commit."
+
+msgctxt "log"
+msgid "Done! gh + pre-commit are set up."
+msgstr "Pronto! gh + pre-commit configurados."
+
+msgctxt "log"
+msgid "    In a project, copy the sample above to .pre-commit-config.yaml."
+msgstr "    Em um projeto: copie o exemplo acima para .pre-commit-config.yaml."
+
+msgctxt "log"
+msgid "    To sign in to GitHub, use the \"Sign in to GitHub\" button on the card."
+msgstr "    Para entrar no GitHub, use o botão \"Entrar no GitHub\" no card."
+
+msgctxt "log"
+msgid "No language given."
+msgstr "Nenhuma linguagem informada."
+
+msgctxt "log"
+msgid "Installing mise (version manager)"
+msgstr "Instalando o mise (gerenciador de versões)"
+
+msgctxt "log"
+msgid "ERROR: could not install mise (check the connection)."
+msgstr "ERRO: não consegui instalar o mise (verifique a conexão)."
+
+msgctxt "log"
+msgid "Installing track:"
+msgstr "Instalando trilha:"
+
+msgctxt "log"
+msgid "WARNING: could not install the track:"
+msgstr "AVISO: não consegui instalar a trilha:"
+
+msgctxt "log"
+msgid "Tracks installed! Open a new terminal to start using them."
+msgstr "Trilhas instaladas! Abra um novo terminal para começar a usá-las."
+
+msgctxt "log"
+msgid "Finished with warnings: see above which tracks failed."
+msgstr "Concluído com avisos — veja acima as trilhas que falharam."
+
+msgctxt "log"
+msgid "Preparing to enable the GPU (may ask for your password)"
+msgstr "Preparando a ativação da GPU (pode pedir sua senha)"
+
+msgctxt "log"
+msgid "Enabling the GPU failed. Code:"
+msgstr "A ativação da GPU falhou. Código:"
+
+msgctxt "log"
+msgid "GPU set up. If you have an NVIDIA card, restart to finish."
+msgstr "GPU configurada. Se você tem NVIDIA, reinicie para concluir."
+
+msgctxt "log"
+msgid "Installing the AI engine (may ask for your password)"
+msgstr "Instalando o motor de IA (pode pedir sua senha)"
+
+msgctxt "log"
+msgid "The administrator step failed. Code:"
+msgstr "A etapa de administrador falhou. Código:"
+
+msgctxt "log"
+msgid "Installing the Continue extension in VSCodium"
+msgstr "Instalando a extensão Continue no VSCodium"
+
+msgctxt "log"
+msgid "WARNING: could not install the Continue extension; install it manually in VSCodium."
+msgstr "AVISO: não consegui instalar a extensão Continue; instale manualmente pelo VSCodium."
+
+msgctxt "log"
+msgid "WARNING: VSCodium not found; skipped the Continue extension."
+msgstr "AVISO: VSCodium não encontrado; pulei a extensão Continue."
+
+msgctxt "log"
+msgid "All done! Open Alpaca to chat with the local AI."
+msgstr "Tudo pronto! Abra o Alpaca para conversar com a IA local."
+
+msgctxt "log"
+msgid "ERROR: the update tool (capivaraos-upgrade) is not installed."
+msgstr "ERRO: a ferramenta de atualização (capivaraos-upgrade) não está instalada."
+
+msgctxt "log"
+msgid "Downloading the update (may ask for your password)"
+msgstr "Baixando a atualização (pode pedir sua senha)"
+
+msgctxt "log"
+msgid "Restarting to apply the update (may ask for your password)"
+msgstr "Reiniciando para aplicar a atualização (pode pedir sua senha)"
+
+msgctxt "log"
+msgid "usage: setup-upgrade download|reboot"
+msgstr "uso: setup-upgrade download|reboot"
+
+msgctxt "log"
+msgid "Installing Ollama (on Fedora 45 it includes AMD/ROCm support: several GB)"
+msgstr "Instalando o Ollama (no Fedora 45 inclui o suporte AMD/ROCm — vários GB)"
+
+msgctxt "log"
+msgid "Enabling the Ollama service"
+msgstr "Ativando o serviço do Ollama"
+
+msgctxt "log"
+msgid "WARNING: could not enable the ollama service now."
+msgstr "AVISO: não consegui ativar o serviço ollama agora."
+
+msgctxt "log"
+msgid "Installing Alpaca (graphical interface for Ollama)"
+msgstr "Instalando o Alpaca (interface gráfica do Ollama)"
+
+msgctxt "log"
+msgid "WARNING: could not install Alpaca from Flathub now (check the connection)."
+msgstr "AVISO: não consegui instalar o Alpaca pelo Flathub agora (verifique a conexão)."
+
+msgctxt "log"
+msgid "Administrator step finished"
+msgstr "Etapa de administrador concluída"
+
+msgctxt "log"
+msgid "Installing Visual Studio Code (Microsoft repository)"
+msgstr "Instalando o Visual Studio Code (repo da Microsoft)"
+
+msgctxt "log"
+msgid "ERROR: could not install VS Code."
+msgstr "ERRO: falha ao instalar o VS Code."
+
+msgctxt "log"
+msgid "Installing Docker CE (official Docker repository)"
+msgstr "Instalando o Docker CE (repo oficial do Docker)"
+
+msgctxt "log"
+msgid "WARNING: Docker has no packages yet for Fedora:"
+msgstr "AVISO: o Docker ainda não publicou pacotes para o Fedora:"
+
+msgctxt "log"
+msgid "       (common right after a Fedora release). Try again"
+msgstr "       (comum logo após um lançamento do Fedora). Tente de novo mais"
+
+msgctxt "log"
+msgid "       later. Meanwhile, use podman (already included). Skipping Docker."
+msgstr "       tarde; por ora, use o podman (já incluído). Pulando o Docker."
+
+msgctxt "log"
+msgid "  Docker has no repository for this Fedora yet; using the one for Fedora:"
+msgstr "  Docker ainda sem repo para este Fedora; usando o do Fedora:"
+
+msgctxt "log"
+msgid "ERROR: could not install Docker CE."
+msgstr "ERRO: falha ao instalar o Docker CE."
+
+msgctxt "log"
+msgid "WARNING: could not enable the docker service now."
+msgstr "AVISO: não consegui ativar o serviço docker agora."
+
+msgctxt "log"
+msgid "Added to the 'docker' group (log out and back in):"
+msgstr "Adicionado ao grupo 'docker' (saia e entre de novo):"
+
+msgctxt "log"
+msgid "Installing the GitHub CLI (gh) and pre-commit"
+msgstr "Instalando o GitHub CLI (gh) e o pre-commit"
+
+msgctxt "log"
+msgid "ERROR: could not install gh/pre-commit."
+msgstr "ERRO: falha ao instalar gh/pre-commit."
+
+msgctxt "log"
+msgid "GPU detected:"
+msgstr "GPU detectada:"
+
+msgctxt "log"
+msgid "Installing the ROCm stack (AMD): inference through HIP"
+msgstr "Instalando o stack ROCm (AMD) — inferência via HIP"
+
+msgctxt "log"
+msgid "ERROR: could not install ROCm."
+msgstr "ERRO: falha ao instalar o ROCm."
+
+msgctxt "log"
+msgid "Enabling RPM Fusion (free + nonfree) for the NVIDIA driver + CUDA"
+msgstr "Habilitando RPM Fusion (free + nonfree) para o driver NVIDIA + CUDA"
+
+msgctxt "log"
+msgid "WARNING: RPM Fusion may already be enabled; continuing."
+msgstr "AVISO: RPM Fusion talvez já esteja habilitado; seguindo."
+
+msgctxt "log"
+msgid "Installing the NVIDIA driver and the CUDA libraries (may take a while)"
+msgstr "Instalando o driver NVIDIA e as bibliotecas CUDA (pode demorar)"
+
+msgctxt "log"
+msgid "ERROR: could not install the NVIDIA/CUDA driver."
+msgstr "ERRO: falha ao instalar o driver NVIDIA/CUDA."
+
+msgctxt "log"
+msgid "NOTE: the kernel module (akmod) is built after the next restart."
+msgstr "NOTA: o módulo do kernel (akmod) é compilado após o próximo reinício."
+
+msgctxt "log"
+msgid "      RESTART the machine to finish enabling the NVIDIA GPU."
+msgstr "      REINICIE a máquina para concluir a ativação da GPU NVIDIA."
+
+msgctxt "log"
+msgid "No dedicated AMD or NVIDIA GPU found."
+msgstr "Não identifiquei uma GPU AMD ou NVIDIA dedicada."
+
+msgctxt "log"
+msgid "Local AI keeps running on the CPU. Nothing to install."
+msgstr "A IA local continua funcionando na CPU. Nada a instalar."
+
+msgctxt "log"
+msgid "Restarting the Ollama service to detect the GPU"
+msgstr "Reiniciando o serviço do Ollama para detectar a GPU"
+
+msgctxt "log"
+msgid "WARNING: could not restart ollama now (it may not be installed)."
+msgstr "AVISO: não consegui reiniciar o ollama agora (talvez não esteja instalado)."
+
+msgctxt "log"
+msgid "ERROR: capivaraos-upgrade not found:"
+msgstr "ERRO: capivaraos-upgrade não encontrado:"
+
+msgctxt "log"
+msgid "usage: upgrade-system download|reboot"
+msgstr "uso: upgrade-system download|reboot"

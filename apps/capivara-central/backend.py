@@ -14,7 +14,7 @@ import subprocess
 
 from PySide6.QtCore import QObject, Signal, Slot, Property, QProcess
 
-from i18n import _
+from i18n import _, translate_line
 
 # Alpaca app ID on Flathub.
 ALPACA_APP_ID = "com.jeffser.Alpaca"
@@ -263,8 +263,11 @@ class Backend(QObject):
     def _emit_line(self, line: str):
         # Lines with the ">>> " prefix become the step label.
         if line.startswith(">>> "):
-            self.stepChanged.emit(line[4:].strip())
-        self.logLine.emit(line)
+            step = translate_line(line[4:])
+            self.stepChanged.emit(step.strip())
+            self.logLine.emit(">>> " + step)
+        else:
+            self.logLine.emit(translate_line(line))
 
     def _on_error(self, err):
         self.logLine.emit(_("Could not start the process ({error}).").format(error=err))

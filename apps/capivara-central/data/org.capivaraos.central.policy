@@ -8,9 +8,9 @@
   <icon_name>org.capivaraos.Central</icon_name>
 
   <action id="org.capivaraos.central.setup-ai">
-    <description>Instalar o pacote de IA local</description>
+    <description>Install the local AI package</description>
     <description xml:lang="pt_BR">Instalar o pacote de IA local</description>
-    <message>É necessário autenticar para instalar a IA local (Ollama e Alpaca).</message>
+    <message>Authentication is required to install local AI (Ollama and Alpaca).</message>
     <message xml:lang="pt_BR">É necessário autenticar para instalar a IA local (Ollama e Alpaca).</message>
     <defaults>
       <allow_any>auth_admin</allow_any>
@@ -22,9 +22,9 @@
   </action>
 
   <action id="org.capivaraos.central.enable-gpu">
-    <description>Ligar a aceleração por GPU para a IA local</description>
+    <description>Turn on GPU acceleration for local AI</description>
     <description xml:lang="pt_BR">Ligar a aceleração por GPU para a IA local</description>
-    <message>É necessário autenticar para instalar o driver/stack de GPU (ROCm ou CUDA).</message>
+    <message>Authentication is required to install the GPU driver/stack (ROCm or CUDA).</message>
     <message xml:lang="pt_BR">É necessário autenticar para instalar o driver/stack de GPU (ROCm ou CUDA).</message>
     <defaults>
       <allow_any>auth_admin</allow_any>
@@ -36,9 +36,9 @@
   </action>
 
   <action id="org.capivaraos.central.install-devtools">
-    <description>Instalar ferramentas de desenvolvimento (VS Code, Docker CE)</description>
+    <description>Install development tools (VS Code, Docker CE)</description>
     <description xml:lang="pt_BR">Instalar ferramentas de desenvolvimento (VS Code, Docker CE)</description>
-    <message>É necessário autenticar para instalar as ferramentas de dev de sistema.</message>
+    <message>Authentication is required to install the system-wide dev tools.</message>
     <message xml:lang="pt_BR">É necessário autenticar para instalar as ferramentas de dev de sistema.</message>
     <defaults>
       <allow_any>auth_admin</allow_any>
@@ -50,9 +50,9 @@
   </action>
 
   <action id="org.capivaraos.central.install-gh">
-    <description>Instalar o GitHub CLI (gh) e o pre-commit</description>
+    <description>Install the GitHub CLI (gh) and pre-commit</description>
     <description xml:lang="pt_BR">Instalar o GitHub CLI (gh) e o pre-commit</description>
-    <message>É necessário autenticar para instalar o gh e o pre-commit.</message>
+    <message>Authentication is required to install gh and pre-commit.</message>
     <message xml:lang="pt_BR">É necessário autenticar para instalar o gh e o pre-commit.</message>
     <defaults>
       <allow_any>auth_admin</allow_any>
@@ -64,9 +64,9 @@
   </action>
 
   <action id="org.capivaraos.central.system-upgrade">
-    <description>Atualizar o CapivaraOS para uma nova versão</description>
+    <description>Update CapivaraOS to a new version</description>
     <description xml:lang="pt_BR">Atualizar o CapivaraOS para uma nova versão</description>
-    <message>É necessário autenticar para atualizar o CapivaraOS de versão (sem formatar).</message>
+    <message>Authentication is required to update CapivaraOS to a new version (without reformatting).</message>
     <message xml:lang="pt_BR">É necessário autenticar para atualizar o CapivaraOS de versão (sem formatar).</message>
     <defaults>
       <allow_any>auth_admin</allow_any>

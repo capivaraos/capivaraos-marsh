@@ -26,11 +26,11 @@ rc=0
 
 # --- Itens de sistema (um único pkexec para VS Code e/ou Docker) -----------
 if [ "${#priv[@]}" -gt 0 ]; then
-    echo ">>> Instalando itens de sistema (pode pedir sua senha): ${priv[*]}"
+    echo ">>> Installing system items (may ask for your password): ${priv[*]}"
     if [ -x "$SYS_HELPER" ]; then
         pkexec "$SYS_HELPER" "${priv[@]}" || rc=1
     else
-        echo "ERRO: helper de administrador não encontrado em $SYS_HELPER"
+        echo "ERROR: administrator helper not found: $SYS_HELPER"
         rc=1
     fi
 fi
@@ -38,18 +38,18 @@ fi
 # --- Cline (IA agentic no editor), por usuário -----------------------------
 # Extensão publicada no Open VSX/Marketplace como saoudrizwan.claude-dev.
 if [ "$has_cline" -eq 1 ]; then
-    echo ">>> Instalando a extensão Cline no editor"
+    echo ">>> Installing the Cline extension in the editor"
     done_any=0
     if command -v code >/dev/null 2>&1; then
         code --install-extension saoudrizwan.claude-dev --force && done_any=1 \
-            || echo "AVISO: não consegui instalar o Cline no VS Code."
+            || echo "WARNING: could not install Cline in VS Code."
     fi
     if command -v codium >/dev/null 2>&1; then
         codium --install-extension saoudrizwan.claude-dev --force && done_any=1 \
-            || echo "AVISO: não consegui instalar o Cline no VSCodium."
+            || echo "WARNING: could not install Cline in VSCodium."
     fi
     [ "$done_any" -eq 1 ] \
-        || echo "AVISO: nenhum editor (code/codium) encontrado para o Cline."
+        || echo "WARNING: no editor (code/codium) found for Cline."
 fi
 
 # --- Open WebUI (chat web do Ollama) em container rootless via podman -------
@@ -57,29 +57,29 @@ fi
 # falhar, é só um AVISO e NÃO derruba os demais itens do card (o usuário pode
 # tentar de novo depois). Separamos o "pull" do "run" para diagnosticar melhor.
 if [ "$has_openwebui" -eq 1 ]; then
-    echo ">>> Subindo o Open WebUI (container rootless via podman)"
+    echo ">>> Starting Open WebUI (rootless container with podman)"
     if command -v podman >/dev/null 2>&1; then
         podman rm -f open-webui >/dev/null 2>&1 || true
-        echo ">>> Baixando a imagem do Open WebUI (vários GB; pode demorar)"
+        echo ">>> Downloading the Open WebUI image (several GB; may take a while)"
         if ! podman pull ghcr.io/open-webui/open-webui:main; then
-            echo "AVISO: não consegui baixar a imagem do Open WebUI."
-            echo "       Causas comuns: rede instável ou POUCO ESPAÇO em disco"
-            echo "       (a imagem tem vários GB — confira com 'df -h'). Dá para"
-            echo "       tentar de novo depois; os demais itens já foram instalados."
+            echo "WARNING: could not download the Open WebUI image."
+            echo "       Common causes: unstable network or LOW DISK SPACE"
+            echo "       (the image is several GB: check with 'df -h'). You can"
+            echo "       try again later; this does not affect the other items."
         elif podman run -d --name open-webui --restart=always \
                  -p 3000:8080 -v open-webui:/app/backend/data \
                  --add-host=host.containers.internal:host-gateway \
                  -e OLLAMA_BASE_URL=http://host.containers.internal:11434 \
                  ghcr.io/open-webui/open-webui:main; then
-            echo "Open WebUI no ar em http://localhost:3000"
+            echo "Open WebUI is running at http://localhost:3000"
         else
-            echo "AVISO: baixei a imagem, mas não consegui iniciar o container."
-            echo "       Verifique se a porta 3000 já está em uso."
+            echo "WARNING: the image was downloaded, but the container did not start."
+            echo "       Check whether port 3000 is already in use."
         fi
     else
-        echo "AVISO: podman não encontrado; pulei o Open WebUI."
+        echo "WARNING: podman not found; skipped Open WebUI."
     fi
 fi
 
-echo ">>> Ferramentas de dev concluídas."
+echo ">>> Dev tools finished."
 exit "$rc"

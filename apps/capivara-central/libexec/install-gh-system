@@ -6,8 +6,8 @@
 # NÃO chamar direto.
 set -uo pipefail
 
-echo ">>> Instalando o GitHub CLI (gh) e o pre-commit"
+echo ">>> Installing the GitHub CLI (gh) and pre-commit"
 dnf install -y gh pre-commit \
-    || { echo "ERRO: falha ao instalar gh/pre-commit."; exit 1; }
-echo ">>> Etapa de administrador concluída"
+    || { echo "ERROR: could not install gh/pre-commit."; exit 1; }
+echo ">>> Administrator step finished"
 exit 0
