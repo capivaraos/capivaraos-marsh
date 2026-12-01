@@ -16,9 +16,16 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR=/var/tmp/capivaraos-repo
 RESULT_DIR=/var/tmp/capivaraos-marsh-result
 ISO_NAME=CapivaraOS-Marsh-2.0.0-x86_64.iso
+# Name of the ISO until it passes the checks at the end.
+UNVERIFIED="UNVERIFIED-${ISO_NAME}"
 
-echo "==> 1/4: Installing dependencies (lorax, rpm-build, ImageMagick, git, createrepo_c, gettext)..."
-sudo dnf install -y lorax rpm-build ImageMagick git createrepo_c gettext
+echo "==> 1/4: Installing dependencies (lorax, rpm-build, ImageMagick, git, createrepo_c, gettext, xorriso, squashfs-tools, python3-rpm, bubblewrap)..."
+sudo dnf install -y lorax rpm-build ImageMagick git createrepo_c gettext \
+    xorriso squashfs-tools python3-rpm bubblewrap
+# An ISO of an earlier run does not keep the final name while this run lasts.
+if [ -e "${RESULT_DIR}/${ISO_NAME}" ]; then
+    sudo mv -f "${RESULT_DIR}/${ISO_NAME}" "${RESULT_DIR}/${UNVERIFIED}"
+fi
 
 echo "==> 2/4: Construindo RPMs (capivaraos-branding + capivara-central + capivaraos-repos + capivaraos-upgrade)..."
 "$SCRIPT_DIR/rpm/build-rpm.sh"
@@ -31,7 +38,19 @@ echo "==> 3/4: Criando repositório local em ${REPO_DIR}..."
 # ~/rpmbuild/RPMS/noarch/ holds the RPMs of every spin built on this machine.
 # A "capivaraos-branding-*.rpm" glob would take all of them, and dnf could then
 # pick another spin's package: the highest NEVRA wins.
-mkdir -p "$REPO_DIR"
+mkdir -p -m 0755 "$REPO_DIR" "${REPO_DIR}-previous"
+for DIR in "$REPO_DIR" "${REPO_DIR}-previous"; do
+    if [ -L "$DIR" ] || [ ! -O "$DIR" ] || [ -n "$(find "$DIR" -maxdepth 0 -perm /022)" ]; then
+        echo "ERROR: ${DIR} must be a directory that only this user can write to." >&2
+        exit 1
+    fi
+done
+# The repository holds only this build: packages of earlier builds move out.
+find "$REPO_DIR" -maxdepth 1 -name '*.rpm' -exec mv -f -t "${REPO_DIR}-previous" {} +
+KEYS_DIR=$(mktemp -d)
+trap 'rm -rf "$KEYS_DIR"' EXIT
+/usr/bin/python3 -I "$SCRIPT_DIR/tests/check-iso-packages.py" --fetch "$KEYS_DIR"
+BUILT_RPMS=()
 # Resolves the exact NEVRA (Version and Release) of each spec and copies only
 # this spin's RPM.
 for SPEC in "$SCRIPT_DIR/rpm/capivaraos-branding.spec" \
@@ -43,6 +62,7 @@ for SPEC in "$SCRIPT_DIR/rpm/capivaraos-branding.spec" \
     RPM_FILE="$HOME/rpmbuild/RPMS/noarch/${NEVRA}.rpm"
     [ -f "$RPM_FILE" ] || { echo "ERRO: RPM esperado não encontrado: ${RPM_FILE}" >&2; exit 1; }
     cp -v "$RPM_FILE" "$REPO_DIR/"
+    BUILT_RPMS+=("$REPO_DIR/${NEVRA}.rpm")
 done
 # -- COS Config Center -------------------------------------------------------
 # Not built here: it comes already signed from our repository, the same package
@@ -89,7 +109,7 @@ sudo livemedia-creator --ks="$FLAT_KS" \
     --no-virt --resultdir="$RESULT_DIR" \
     --logfile="$LIVEMEDIA_LOG" \
     --project="CapivaraOS Marsh 2" --make-iso --iso-only \
-    --iso-name="$ISO_NAME" \
+    --iso-name="$UNVERIFIED" \
     --volid="CapivaraOS Marsh 2.0.0" --variant="CapivaraOS Marsh" \
     --releasever=45
 
@@ -126,6 +146,18 @@ elif [ "$ISO_KERNEL" != "$LATEST_KERNEL" ]; then
 else
     echo "==> OK: ISO com kernel ${ISO_KERNEL} (bate com o repo updates)."
 fi
+
+echo
+echo "==> Checking the package signatures of the ISO..."
+if ! /usr/bin/python3 -I "$SCRIPT_DIR/tests/check-iso-packages.py" \
+        "${RESULT_DIR}/${UNVERIFIED}" "$KEYS_DIR" "${BUILT_RPMS[@]}"; then
+    echo "ERROR: the ISO did not pass the check and keeps the name ${UNVERIFIED}." >&2
+    exit 1
+fi
+sudo mv "${RESULT_DIR}/${UNVERIFIED}" "${RESULT_DIR}/${ISO_NAME}" || {
+    echo "ERROR: the ISO passed the check but could not be renamed from ${UNVERIFIED}." >&2
+    exit 1
+}
 
 # The boot menu title ("Start CapivaraOS Marsh 2 45") comes from --project above
 # plus @VERSION@ (releasever), which lorax writes to grub.cfg during the compose.

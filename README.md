@@ -54,7 +54,8 @@ Firefox em vez de Firefox ESR, etc.).
 ## Pré-requisitos (máquina de build, Fedora 45 x86_64)
 
 ```bash
-sudo dnf install -y lorax rpm-build ImageMagick git createrepo_c gettext
+sudo dnf install -y lorax rpm-build ImageMagick git createrepo_c gettext \
+    xorriso squashfs-tools python3-rpm bubblewrap
 ```
 
 - `lorax` fornece o `livemedia-creator`.
