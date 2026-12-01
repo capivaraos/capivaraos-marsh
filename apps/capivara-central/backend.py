@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Backend da COS Dev Center (CapivaraOS Marsh).
+# Backend of the COS Dev Center (CapivaraOS Marsh).
 #
-# Expõe ações de instalação ao QML e transmite o progresso linha a linha.
-# Cada ação roda um script orquestrador (em /usr/libexec/capivara-central)
-# via QProcess; a parte que precisa de root é elevada por pkexec DENTRO do
-# script (polkit action org.capivaraos.central.setup-ai), então o app em si
-# nunca roda como root.
+# Exposes installation actions to QML and streams their progress line by line.
+# Each action runs a script of /usr/libexec/capivara-central through QProcess;
+# the part that needs root is elevated by pkexec inside that script, so the app
+# itself never runs as root.
 
+import codecs
 import os
 import re
 import shutil
@@ -14,22 +14,23 @@ import subprocess
 
 from PySide6.QtCore import QObject, Signal, Slot, Property, QProcess
 
-# App-id do Alpaca no Flathub (interface gráfica da IA local).
+from i18n import _
+
+# Alpaca app ID on Flathub.
 ALPACA_APP_ID = "com.jeffser.Alpaca"
 
-# Trilhas de linguagem suportadas (ids de ferramenta do mise).
+# Supported language tracks (mise tool IDs).
 LANG_TRACKS = ("node", "python", "go", "rust", "java")
 
-# Itens do card "Ferramentas de dev".
+# Items of the "Dev tools" card.
 DEV_TOOLS = ("vscode", "cline", "openwebui", "docker")
 
-# Ferramenta de upgrade de versão in-place (FEAT-115). O card "Atualizar o
-# CapivaraOS" (FEAT-116) só aparece quando ela está instalada — sem dependência
-# RPM rígida, para não puxar o repo de updates para a ISO antes de o repo existir.
+# In-place version upgrade tool. Its card is shown only when the tool is
+# installed; there is no hard RPM dependency.
 UPGRADE_TOOL = "capivaraos-upgrade"
 
-# Diretório dos helpers. Em produção é /usr/libexec/capivara-central (instalado
-# pelo RPM); em desenvolvimento cai para a pasta libexec/ ao lado deste arquivo.
+# Helper directory: installed by the RPM, or libexec/ next to this file in
+# development.
 _HERE = os.path.dirname(os.path.abspath(__file__))
 LIBEXEC_DIRS = [
     "/usr/libexec/capivara-central",
@@ -42,30 +43,32 @@ def _helper(name: str) -> str:
         p = os.path.join(d, name)
         if os.path.exists(p):
             return p
-    # Último recurso: nome cru (deixa o QProcess falhar com erro claro).
+    # Last resort: the bare name, so that QProcess fails with a clear error.
     return name
 
 
 class Backend(QObject):
-    """Ponte QML <-> sistema. Uma ação de cada vez (busy)."""
+    """Bridge between QML and the system. One action at a time (busy)."""
 
-    logLine = Signal(str)        # uma linha de saída do processo
-    stepChanged = Signal(str)    # rótulo do passo atual (pt-BR)
+    logLine = Signal(str)        # one line of process output
+    stepChanged = Signal(str)    # label of the current step
     busyChanged = Signal()
-    finished = Signal(bool, str)  # (sucesso, mensagem)
-    # (upgrade disponível?, versão de destino, pronto para reiniciar/aplicar?)
+    finished = Signal(bool, str)  # (success, message)
+    # (upgrade available?, target version, ready to restart?)
     upgradeStatus = Signal(bool, str, bool)
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self._busy = False
         self._proc: QProcess | None = None
-        self._action = ""                 # rótulo da tarefa atual (p/ _on_finished)
-        self._probe: QProcess | None = None  # sonda de upgrade (não-bloqueante)
-        self._upgrade_target = ""         # versão Fedora de destino detectada
-        self._upgrade_ready = False       # download já concluído nesta sessão
+        self._pending = ""                # output after the last line break
+        self._decoder = None
+        self._action = ""                 # current task, for _on_finished
+        self._probe: QProcess | None = None  # non-blocking upgrade probe
+        self._upgrade_target = ""         # detected target Fedora version
+        self._upgrade_ready = False       # download finished in this session
 
-    # ---- Property busy (para desabilitar botões no QML) -------------------
+    # ---- Busy property (disables buttons in QML) --------------------------
     def _is_busy(self) -> bool:
         return self._busy
 
@@ -76,76 +79,76 @@ class Backend(QObject):
             self._busy = value
             self.busyChanged.emit()
 
-    # ---- Ações expostas ao QML -------------------------------------------
+    # ---- Actions exposed to QML ------------------------------------------
     @Slot()
     def installAiLocal(self):
-        """Instala o pacote de IA local: Ollama + Alpaca + extensão Continue."""
-        self._run(_helper("setup-ai"), step="Preparando instalação da IA local…",
+        """Installs the local AI package: Ollama, Alpaca and the Continue extension."""
+        self._run(_helper("setup-ai"), step=_("Preparing to install local AI…"),
                   guard_dnf=True)
 
     @Slot()
     def openAiLocal(self):
-        """Abre o Alpaca (interface gráfica da IA local), sem caçar no menu."""
+        """Opens Alpaca, the graphical interface of the local AI."""
         if not QProcess.startDetached("flatpak", ["run", ALPACA_APP_ID]):
-            # Fallback: launcher .desktop do Flatpak (system).
+            # Fallback: .desktop launcher of the system Flatpak.
             QProcess.startDetached("gtk-launch", [ALPACA_APP_ID])
 
     @Slot("QVariantList")
     def installLangTracks(self, langs):
-        """Instala trilhas de linguagem via mise (por usuário, sem root)."""
+        """Installs language tracks with mise (per user, without root)."""
         picks = [str(x) for x in langs if str(x) in LANG_TRACKS]
         if not picks:
-            self.logLine.emit("Nenhuma linguagem selecionada.")
-            self.finished.emit(False, "Nenhuma linguagem selecionada.")
+            self.logLine.emit(_("No language selected."))
+            self.finished.emit(False, _("No language selected."))
             return
         self._run(_helper("setup-langs"),
-                  step="Preparando trilhas de linguagem…", args=picks)
+                  step=_("Preparing language tracks…"), args=picks)
 
     @Slot()
     def enableGpu(self):
-        """Liga a aceleração por GPU (ROCm/AMD ou CUDA/NVIDIA) para o Ollama."""
-        self._run(_helper("setup-gpu"), step="Preparando a ativação da GPU…",
+        """Turns on GPU acceleration (ROCm/AMD or CUDA/NVIDIA) for Ollama."""
+        self._run(_helper("setup-gpu"), step=_("Preparing to enable the GPU…"),
                   guard_dnf=True)
 
     @Slot("QVariantList")
     def installDevTools(self, tools):
-        """Instala ferramentas de dev (VS Code/Cline/Open WebUI/Docker CE)."""
+        """Installs dev tools (VS Code, Cline, Open WebUI, Docker CE)."""
         picks = [str(x) for x in tools if str(x) in DEV_TOOLS]
         if not picks:
-            self.logLine.emit("Nenhuma ferramenta selecionada.")
-            self.finished.emit(False, "Nenhuma ferramenta selecionada.")
+            self.logLine.emit(_("No tool selected."))
+            self.finished.emit(False, _("No tool selected."))
             return
         self._run(_helper("setup-devtools"),
-                  step="Preparando ferramentas de dev…", args=picks, guard_dnf=True)
+                  step=_("Preparing dev tools…"), args=picks, guard_dnf=True)
 
     @Slot()
     def setupGh(self):
-        """Instala/configura gh + pre-commit (template global de hooks)."""
-        self._run(_helper("setup-gh"), step="Configurando gh + pre-commit…",
+        """Installs and configures gh and pre-commit (global hook template)."""
+        self._run(_helper("setup-gh"), step=_("Setting up gh + pre-commit…"),
                   guard_dnf=True)
 
     @Slot()
     def openGhLogin(self):
-        """Abre um terminal para o login interativo no GitHub (gh auth login)."""
-        # gh auth login é interativo (device flow); precisa de um terminal.
+        """Opens a terminal for the interactive GitHub login (gh auth login)."""
+        # gh auth login is interactive (device flow) and needs a terminal.
         for term, args in (
             ("konsole", ["-e", "gh", "auth", "login"]),
             ("x-terminal-emulator", ["-e", "gh", "auth", "login"]),
         ):
             if shutil.which(term) and QProcess.startDetached(term, args):
                 return
-        # Último recurso: tenta o gh direto (pode não achar um TTY).
+        # Last resort: gh directly, which may not find a TTY.
         QProcess.startDetached("gh", ["auth", "login"])
 
     @Slot(str)
     def openApp(self, kind: str):
-        """Abre um app instalado a partir da seção 'Instalados' do catálogo."""
+        """Opens an installed app from the "Installed items" section."""
         if kind == "alpaca":
             self.openAiLocal()
         elif kind == "vscode":
             QProcess.startDetached("code", [])
         elif kind == "openwebui":
-            # Garante o container de pé antes de abrir o navegador.
+            # The container must be running before the browser opens.
             try:
                 subprocess.run(["podman", "start", "open-webui"],
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
@@ -155,15 +158,13 @@ class Backend(QObject):
             QProcess.startDetached("xdg-open", ["http://localhost:3000"])
         elif kind == "gh":
             self.openGhLogin()
-        # docker e lang:* não são "abríveis" (daemon / runtimes).
+        # docker and lang:* cannot be opened (daemon / runtimes).
 
-    # ---- Atualização de versão do CapivaraOS (FEAT-116) ------------------
+    # ---- CapivaraOS version update ---------------------------------------
     @Slot()
     def checkUpgrade(self):
-        """Sonda, sem bloquear a UI, se há uma nova versão do CapivaraOS. Só faz
-        sentido se a ferramenta capivaraos-upgrade (FEAT-115) estiver instalada;
-        senão o card fica escondido. `capivaraos-upgrade check` é read-only
-        (não baixa nem reinicia)."""
+        """Probes for a new CapivaraOS version without blocking the interface.
+        `capivaraos-upgrade check` is read-only; without the tool the card is hidden."""
         if shutil.which(UPGRADE_TOOL) is None:
             self.upgradeStatus.emit(False, "", False)
             return
@@ -177,13 +178,14 @@ class Backend(QObject):
         def done(code, _st):
             target = ""
             for line in buf["out"].splitlines():
+                # The output of capivaraos-upgrade is in Portuguese.
                 if "destino" in line:
                     m = re.search(r"(\d+)", line)
                     if m:
                         target = m.group(1)
             self._upgrade_target = target
-            # Disponível quando o pré-voo aprova (exit 0: repo assinado do destino
-            # existe). readyToReboot só vira True após um download nesta sessão.
+            # Exit 0 means the target's signed repository exists. The card
+            # offers the restart only after a download in this session.
             self.upgradeStatus.emit(code == 0, target, self._upgrade_ready)
             self._probe = None
 
@@ -194,26 +196,23 @@ class Backend(QObject):
 
     @Slot()
     def downloadUpgrade(self):
-        """Baixa a transação de upgrade (privilegiado; snapshot + dnf5
-        system-upgrade download). Não reinicia."""
+        """Downloads the upgrade transaction (privileged). Does not restart."""
         self._run(_helper("setup-upgrade"),
-                  step="Baixando a atualização do CapivaraOS…",
+                  step=_("Downloading the CapivaraOS update…"),
                   args=["download"], kind="upgrade-download", guard_dnf=True)
 
     @Slot()
     def rebootUpgrade(self):
-        """Aplica: reinicia no modo offline. Passo terminal — a máquina reinicia
-        (o processo pode não retornar)."""
+        """Restarts into the offline upgrade. The process may not return."""
         self._run(_helper("setup-upgrade"),
-                  step="Reiniciando para aplicar a atualização…",
+                  step=_("Restarting to apply the update…"),
                   args=["reboot"], kind="upgrade-reboot")
 
-    # ---- Execução com streaming ------------------------------------------
+    # ---- Streaming execution ---------------------------------------------
     @staticmethod
     def _dnf_busy() -> bool:
-        """True se já houver uma transação dnf de sistema em curso. Evita disparar
-        um segundo install que ficaria preso em 'Waiting for a lock' — a IA local,
-        pesada por causa do ROCm no F45, ainda pode estar rodando."""
+        """True if a system dnf transaction is running. A second one would wait
+        for the lock."""
         try:
             r = subprocess.run(
                 ["pgrep", "-f", r"dnf.*(install|upgrade|remove|reinstall|system-upgrade)"],
@@ -225,12 +224,12 @@ class Backend(QObject):
     def _run(self, program: str, step: str = "", args=None, kind: str = "",
              guard_dnf: bool = False):
         if self._busy:
-            self.logLine.emit("Já há uma tarefa em andamento; aguarde terminar.")
+            self.logLine.emit(_("A task is already running; wait for it to finish."))
             return
         if guard_dnf and self._dnf_busy():
-            self.logLine.emit("Já há uma instalação de sistema (dnf) em andamento; "
-                              "aguarde terminar (a IA local é pesada por causa do ROCm).")
-            self.finished.emit(False, "Há uma instalação em andamento no sistema.")
+            self.logLine.emit(_("A system installation (dnf) is already running; "
+                                "wait for it to finish (local AI is large because of ROCm)."))
+            self.finished.emit(False, _("An installation is already running on this system."))
             return
         self._action = kind
         if step:
@@ -239,53 +238,68 @@ class Backend(QObject):
 
         args = list(args or [])
         proc = QProcess(self)
-        proc.setProcessChannelMode(QProcess.MergedChannels)  # junta stdout+stderr
+        proc.setProcessChannelMode(QProcess.MergedChannels)  # merges stdout and stderr
         proc.readyReadStandardOutput.connect(lambda: self._drain(proc))
         proc.finished.connect(lambda code, _st: self._on_finished(code))
         proc.errorOccurred.connect(self._on_error)
         self._proc = proc
+        self._pending = ""
+        self._decoder = codecs.getincrementaldecoder("utf-8")("replace")
         self.logLine.emit(f"$ {os.path.basename(program)} {' '.join(args)}".rstrip())
         proc.start("/bin/bash", [program] + args)
 
-    def _drain(self, proc: QProcess):
-        data = bytes(proc.readAllStandardOutput()).decode("utf-8", "replace")
-        for line in data.splitlines():
-            # Passos marcados com o prefixo >>> viram rótulo grande no QML.
-            if line.startswith(">>> "):
-                self.stepChanged.emit(line[4:].strip())
-            self.logLine.emit(line)
+    def _drain(self, proc: QProcess, final: bool = False):
+        # A read can end in the middle of a line, of a character or of "\r\n".
+        data = bytes(proc.readAllStandardOutput())
+        text = self._pending + self._decoder.decode(data, final)
+        end = len(text)
+        if not final:
+            body = text[:-1] if text.endswith("\r") else text
+            end = max(body.rfind("\n"), body.rfind("\r")) + 1
+        self._pending = text[end:]
+        for line in text[:end].splitlines():
+            self._emit_line(line)
+
+    def _emit_line(self, line: str):
+        # Lines with the ">>> " prefix become the step label.
+        if line.startswith(">>> "):
+            self.stepChanged.emit(line[4:].strip())
+        self.logLine.emit(line)
 
     def _on_error(self, err):
-        self.logLine.emit(f"Erro ao iniciar o processo ({err}).")
+        self.logLine.emit(_("Could not start the process ({error}).").format(error=err))
 
     def _on_finished(self, code: int):
+        if self._proc is not None:
+            self._drain(self._proc, final=True)
         self._set_busy(False)
         self._proc = None
         action = self._action
         self._action = ""
         if code == 0:
-            self.stepChanged.emit("Concluído!")
+            self.stepChanged.emit(_("Done!"))
             if action == "upgrade-download":
                 self._upgrade_ready = True
                 self.finished.emit(
-                    True, "Download da atualização concluído. Reinicie para aplicar.")
+                    True, _("The update has been downloaded. Restart to apply it."))
                 self.upgradeStatus.emit(True, self._upgrade_target, True)
             else:
-                self.finished.emit(True, "Instalação concluída com sucesso.")
+                self.finished.emit(True, _("Installation finished successfully."))
         else:
-            self.stepChanged.emit("Falhou")
-            self.finished.emit(False, f"A operação terminou com erro (código {code}).")
+            self.stepChanged.emit(_("Failed"))
+            self.finished.emit(
+                False, _("The operation ended with an error (code {code}).").format(code=code))
 
-    # ---- Consultas simples de estado (para os cards) ---------------------
+    # ---- State queries for the cards -------------------------------------
     @Slot(result=bool)
     def isAiLocalInstalled(self) -> bool:
-        """True só quando o pacote está completo: Ollama (motor) E Alpaca
-        (interface). Se o Alpaca falhou, o card volta a oferecer instalar."""
+        """True only when both Ollama and Alpaca are installed, so that the card
+        offers to install again if one of them failed."""
         return shutil.which("ollama") is not None and self._alpaca_installed()
 
     @staticmethod
     def _alpaca_installed() -> bool:
-        """True se o Alpaca (Flatpak) está instalado no sistema."""
+        """True if Alpaca (Flatpak) is installed system-wide."""
         try:
             r = subprocess.run(
                 ["flatpak", "info", "--system", ALPACA_APP_ID],
@@ -298,20 +312,20 @@ class Backend(QObject):
 
     @Slot(result=bool)
     def isGpuEnabled(self) -> bool:
-        """Aproximação: há suporte de GPU se existir o utilitário da NVIDIA
-        (nvidia-smi) ou do ROCm (rocminfo)."""
+        """Approximation: true if the NVIDIA (nvidia-smi) or ROCm (rocminfo)
+        utility exists."""
         return (shutil.which("nvidia-smi") is not None
                 or shutil.which("rocminfo") is not None)
 
     @Slot(result=bool)
     def isGhReady(self) -> bool:
-        """True quando o GitHub CLI (gh) já está instalado."""
+        """True when the GitHub CLI (gh) is installed."""
         return shutil.which("gh") is not None
 
-    # ---- Deteção de instalados (seção "Instalados" + resumos por card) ----
+    # ---- Detection of installed items -------------------------------------
     @staticmethod
     def _lang_installed(lang: str) -> bool:
-        """True se a trilha do mise para `lang` tem alguma versão instalada."""
+        """True if mise has any version of `lang` installed."""
         base = os.path.expanduser(f"~/.local/share/mise/installs/{lang}")
         try:
             return os.path.isdir(base) and bool(os.listdir(base))
@@ -320,7 +334,7 @@ class Backend(QObject):
 
     @staticmethod
     def _openwebui_present() -> bool:
-        """True se existe o container 'open-webui' (rodando ou parado)."""
+        """True if the "open-webui" container exists, running or stopped."""
         try:
             r = subprocess.run(
                 ["podman", "ps", "-a", "--format", "{{.Names}}",
@@ -333,7 +347,7 @@ class Backend(QObject):
 
     @staticmethod
     def _cline_installed() -> bool:
-        """True se a extensão Cline (saoudrizwan.claude-dev) está no code/codium."""
+        """True if the Cline extension is in code or codium."""
         for d in ("~/.vscode-oss/extensions", "~/.vscode/extensions"):
             p = os.path.expanduser(d)
             try:
@@ -347,9 +361,8 @@ class Backend(QObject):
 
     @Slot(result="QVariantList")
     def installedApps(self):
-        """Apps/itens instalados pelo Dev Center, para a faixa 'Instalados'.
-        Cada item: {kind, name, icon, launch}. launch=True vira botão 'Abrir';
-        launch=False vira um chip (indicador) — ex.: Docker e as trilhas."""
+        """Items installed by the Dev Center. Each one: {kind, name, icon, launch};
+        launch=True becomes a button, launch=False a plain indicator."""
         apps = []
         if self._alpaca_installed():
             apps.append({"kind": "alpaca", "name": "Alpaca",
@@ -374,13 +387,13 @@ class Backend(QObject):
 
     @Slot(result=str)
     def installedLangs(self) -> str:
-        """Resumo (card Trilhas): trilhas de linguagem já instaladas."""
+        """Language tracks already installed, for the card summary."""
         got = [l.capitalize() for l in LANG_TRACKS if self._lang_installed(l)]
         return ", ".join(got)
 
     @Slot(result=str)
     def installedDevTools(self) -> str:
-        """Resumo (card Ferramentas de dev): ferramentas já presentes."""
+        """Dev tools already installed, for the card summary."""
         got = []
         if shutil.which("code"):
             got.append("VS Code")

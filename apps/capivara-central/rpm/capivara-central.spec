@@ -1,53 +1,68 @@
 Name:           capivara-central
-Version:        0.2.0
-Release:        4%{?dist}.marsh
-Summary:        COS Dev Center — onboarding do CapivaraOS Marsh
+Version:        0.3.0
+Release:        1%{?dist}.marsh
+Summary:        COS Dev Center — CapivaraOS Marsh onboarding
 
-# App próprio (GPLv3); o ícone "COS Dev" (tile CapivaraOS) é marca reservada.
+# The app is GPLv3; the "COS Dev" icon is a reserved trademark.
 License:        GPL-3.0-or-later AND LicenseRef-CapivaraOS-Trademark
 URL:            https://capivaraos.org
 Source0:        %{name}-%{version}.tar.gz
 BuildArch:      noarch
+BuildRequires:  gettext
+BuildRequires:  python3
 
-# UI em QML/Kirigami com backend PySide6; instalações privilegiadas via polkit.
+# QML/Kirigami interface with a PySide6 backend; privileged installs use polkit.
 Requires:       python3-pyside6
 Requires:       kf6-kirigami
 Requires:       kf6-qqc2-desktop-style
 Requires:       polkit
 Requires:       flatpak
-# curl: usado pelo instalador do mise (card "Trilhas de linguagem").
+# curl: used by the mise installer ("Language tracks" card).
 Requires:       curl
-# git: template global de hooks do card "GitHub CLI + pre-commit".
+# git: global hook template of the "GitHub CLI + pre-commit" card.
 Requires:       git
-# podman: Open WebUI roda em container rootless (card "Ferramentas de dev").
+# podman: Open WebUI runs in a rootless container ("Dev tools" card).
 Requires:       podman
-# konsole: terminal para o login interativo do gh (gh auth login).
+# konsole: terminal for the interactive gh login (gh auth login).
 Requires:       konsole
 
 %description
-COS Dev Center é o app de onboarding em português do CapivaraOS
-Marsh. No primeiro boot, oferece instalar em um clique os extras opcionais da
-estação de desenvolvimento — a começar pelo pacote de IA local (Ollama +
-Alpaca + extensão Continue no VSCodium). Interface nativa do KDE Plasma
-(Kirigami); as etapas que exigem administrador são autenticadas por polkit.
+COS Dev Center is the onboarding app of CapivaraOS Marsh. At the first login it
+offers one-click installation of the optional extras of the development
+workstation, such as local AI (Ollama, Alpaca and the Continue extension in
+VSCodium). Native KDE Plasma interface (Kirigami); the steps that need an
+administrator are authenticated by polkit.
 
 %prep
 %autosetup -n %{name}-%{version}
 
 %build
-# Nada a compilar: aplicação Python/QML.
+for po in po/*.po; do
+    lang=$(basename "$po" .po)
+    mkdir -p "locale/$lang/LC_MESSAGES"
+    msgfmt --check -o "locale/$lang/LC_MESSAGES/%{name}.mo" "$po"
+done
+
+%check
+python3 tests/check-i18n.py
 
 %install
-# --- Código da aplicação (Python + QML) ---
+# --- Application code (Python + QML) ---
 install -d %{buildroot}%{_datadir}/%{name}
 install -m0644 capivara-central.py %{buildroot}%{_datadir}/%{name}/capivara-central.py
 install -m0644 backend.py          %{buildroot}%{_datadir}/%{name}/backend.py
+install -m0644 i18n.py             %{buildroot}%{_datadir}/%{name}/i18n.py
 cp -a qml %{buildroot}%{_datadir}/%{name}/qml
 
-# --- Launcher em /usr/bin ---
+# --- Translations ---
+install -d %{buildroot}%{_datadir}/locale
+cp -a locale/. %{buildroot}%{_datadir}/locale/
+%find_lang %{name}
+
+# --- Launcher in /usr/bin ---
 install -Dm0755 capivara-central %{buildroot}%{_bindir}/capivara-central
 
-# --- Helpers privilegiados/orquestrador em /usr/libexec ---
+# --- Helpers in /usr/libexec ---
 install -Dm0755 libexec/setup-ai                %{buildroot}%{_libexecdir}/%{name}/setup-ai
 install -Dm0755 libexec/install-ai-system       %{buildroot}%{_libexecdir}/%{name}/install-ai-system
 install -Dm0755 libexec/setup-langs             %{buildroot}%{_libexecdir}/%{name}/setup-langs
@@ -64,21 +79,19 @@ install -Dm0755 libexec/upgrade-system          %{buildroot}%{_libexecdir}/%{nam
 install -Dm0644 data/org.capivaraos.central.policy \
     %{buildroot}%{_datadir}/polkit-1/actions/org.capivaraos.central.policy
 
-# --- .desktop + ícone ---
+# --- .desktop and icon ---
 install -Dm0644 data/org.capivaraos.Central.desktop \
     %{buildroot}%{_datadir}/applications/org.capivaraos.Central.desktop
-# Icone "COS Dev" (tile arredondado com fundo transparente), varios tamanhos
-# nativos para nitidez no menu/dock/barra de titulo.
 for S in 48 64 128 256 512; do
     install -Dm0644 data/org.capivaraos.Central-${S}.png \
         %{buildroot}%{_datadir}/icons/hicolor/${S}x${S}/apps/org.capivaraos.Central.png
 done
 
-# --- Autostart de 1º boot (via /etc/skel; a Central abre uma vez no 1º login) ---
+# --- First-boot autostart (through /etc/skel; opens once, at the first login) ---
 install -Dm0644 data/org.capivaraos.Central-autostart.desktop \
     %{buildroot}%{_sysconfdir}/skel/.config/autostart/org.capivaraos.Central.desktop
 
-%files
+%files -f %{name}.lang
 %license LICENSE
 %doc README.md
 %{_datadir}/%{name}/
@@ -90,6 +103,12 @@ install -Dm0644 data/org.capivaraos.Central-autostart.desktop \
 %{_sysconfdir}/skel/.config/autostart/org.capivaraos.Central.desktop
 
 %changelog
+* Tue Dec 01 2026 CapivaraOS Bot <capivaraos-bot@users.noreply.github.com> - 0.3.0-1.marsh
+- The app window and menu entry are in English, with a Brazilian Portuguese
+  translation, and follow the session language. Installation steps and
+  password prompts are in Portuguese.
+- Progress lines are no longer split in the middle of a line.
+
 * Mon Sep 28 2026 CapivaraOS Bot <capivaraos-bot@users.noreply.github.com> - 0.2.0-4.marsh
 - COS Dev no F45 (PROD-113), espelha o resto da decisão do ROCm do Snout:
   (1) card "Ligar GPU" refocado em NVIDIA ("Ligar GPU (NVIDIA)") — em AMD a

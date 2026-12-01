@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Catálogo de extras opcionais. No MVP há um card funcional (IA local);
-// os demais entram nas próximas levas (trilhas mise, GPU, VS Code, etc.).
+// Catalog of optional extras.
 import QtQuick
 import QtQuick.Controls as Controls
 import QtQuick.Layouts
@@ -10,27 +9,25 @@ import "components" as Components
 Kirigami.ScrollablePage {
     id: page
 
-    title: qsTr("Extras para sua estação")
+    title: qsTr("Extras for your workstation")
 
-    // Estado dos cards — reavaliado ao terminar cada instalação (onFinished).
+    // Card state, re-evaluated after each installation (onFinished).
     property bool aiInstalled: backend.isAiLocalInstalled()
     property bool gpuEnabled: backend.isGpuEnabled()
     property bool ghReady: backend.isGhReady()
-    // Faixa "Instalados" + resumos dos cards de seleção múltipla.
+    // "Installed items" strip and the summaries of the multiple-choice cards.
     property var installedApps: backend.installedApps()
     property string langsInstalled: backend.installedLangs()
     property string toolsInstalled: backend.installedDevTools()
 
-    // Atualização de versão do CapivaraOS (FEAT-116). Sondado de forma
-    // assíncrona no carregamento; o card só aparece quando há versão nova.
+    // CapivaraOS version update. Probed asynchronously; the card is only
+    // shown when there is a new version.
     property bool upgradeAvailable: false
     property string upgradeTarget: ""
     property bool upgradeReadyToReboot: false
 
-    // Sonda a nova versão sem bloquear a UI (o card aparece quando responder).
     Component.onCompleted: backend.checkUpgrade()
 
-    // Reavalia tudo (chamado após cada instalação).
     function refreshState() {
         aiInstalled = backend.isAiLocalInstalled()
         gpuEnabled = backend.isGpuEnabled()
@@ -43,10 +40,8 @@ Kirigami.ScrollablePage {
     ColumnLayout {
         spacing: Kirigami.Units.largeSpacing
 
-        // ---- Atualização de versão do CapivaraOS (FEAT-116) ----------------
-        // Só aparece quando há uma versão nova (backend.checkUpgrade). Atualiza
-        // sem formatar, com snapshot de segurança antes — a engine é a
-        // ferramenta capivaraos-upgrade (FEAT-115).
+        // ---- CapivaraOS version update -------------------------------------
+        // The work is done by the capivaraos-upgrade tool.
         Kirigami.AbstractCard {
             Layout.fillWidth: true
             visible: page.upgradeAvailable
@@ -68,19 +63,19 @@ Kirigami.ScrollablePage {
                         Kirigami.Heading {
                             Layout.fillWidth: true
                             level: 3
-                            text: qsTr("Atualização do CapivaraOS disponível")
+                            text: qsTr("CapivaraOS update available")
                         }
                         Controls.Label {
                             Layout.fillWidth: true
                             wrapMode: Text.WordWrap
                             opacity: 0.8
                             text: page.upgradeReadyToReboot
-                                ? qsTr("A atualização foi baixada. Reinicie para aplicá-la "
-                                     + "num ambiente offline. Criamos um ponto de restauração "
-                                     + "(snapshot) antes.")
-                                : qsTr("Uma nova versão do CapivaraOS está disponível. Você pode "
-                                     + "atualizar sem formatar, mantendo seus dados e programas. "
-                                     + "Criamos um ponto de restauração (snapshot) antes de aplicar.")
+                                ? qsTr("The update has been downloaded. Restart to apply it in an "
+                                     + "offline environment. We create a restore point (snapshot) "
+                                     + "first.")
+                                : qsTr("A new version of CapivaraOS is available. You can update "
+                                     + "without reformatting, keeping your data and programs. We "
+                                     + "create a restore point (snapshot) before applying it.")
                         }
                     }
                 }
@@ -91,20 +86,20 @@ Kirigami.ScrollablePage {
                     Item { Layout.fillWidth: true }
                     Controls.Button {
                         visible: !page.upgradeReadyToReboot
-                        text: qsTr("Baixar atualização")
+                        text: qsTr("Download update")
                         icon.name: "download"
                         highlighted: true
                         enabled: !backend.busy
                         onClicked: {
                             logView.clear()
-                            progressSheet.title = qsTr("Baixando a atualização")
+                            progressSheet.title = qsTr("Downloading the update")
                             progressSheet.open()
                             backend.downloadUpgrade()
                         }
                     }
                     Controls.Button {
                         visible: page.upgradeReadyToReboot
-                        text: qsTr("Reiniciar e aplicar")
+                        text: qsTr("Restart and apply")
                         icon.name: "system-reboot"
                         highlighted: true
                         enabled: !backend.busy
@@ -114,7 +109,7 @@ Kirigami.ScrollablePage {
             }
         }
 
-        // ---- Faixa "Instalados": mini-lançador do que já foi instalado -----
+        // ---- Launcher for what is already installed ------------------------
         Kirigami.AbstractCard {
             Layout.fillWidth: true
             visible: page.installedApps.length > 0
@@ -124,13 +119,13 @@ Kirigami.ScrollablePage {
                 Kirigami.Heading {
                     Layout.fillWidth: true
                     level: 3
-                    text: qsTr("Instalados")
+                    text: qsTr("Installed items")
                 }
                 Controls.Label {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
                     opacity: 0.8
-                    text: qsTr("Abra aqui o que você já instalou pelo Dev Center.")
+                    text: qsTr("Open here what you have already installed with the Dev Center.")
                 }
                 Flow {
                     Layout.fillWidth: true
@@ -140,7 +135,7 @@ Kirigami.ScrollablePage {
                         delegate: Controls.Button {
                             text: modelData.name
                             icon.name: modelData.icon
-                            // Itens não-abríveis (Docker, trilhas) viram chip.
+                            // Items that cannot be opened (Docker, tracks) become chips.
                             flat: !modelData.launch
                             enabled: modelData.launch && !backend.busy
                             onClicked: if (modelData.launch) backend.openApp(modelData.kind)
@@ -154,26 +149,26 @@ Kirigami.ScrollablePage {
             Layout.fillWidth: true
             visible: true
             position: Kirigami.InlineMessage.Header
-            text: qsTr("Escolha o que instalar. Pediremos sua senha de administrador "
-                     + "quando for necessário.")
+            text: qsTr("Choose what to install. We will ask for your administrator "
+                     + "password when needed.")
         }
 
         Components.ActionCard {
             Layout.fillWidth: true
-            heading: qsTr("IA local")
-            description: qsTr("Rode modelos de IA na sua máquina, sem nuvem: Ollama (motor), "
-                            + "Alpaca (interface) e a extensão Continue no VSCodium. "
-                            + "Atenção: baixa vários GB — no Fedora 45 o Ollama já inclui o "
-                            + "suporte a GPU AMD (ROCm).")
+            heading: qsTr("Local AI")
+            description: qsTr("Run AI models on your own machine, no cloud: Ollama "
+                            + "(engine), Alpaca (interface) and the Continue extension in "
+                            + "VSCodium. Note: downloads several GB — on Fedora 45, Ollama "
+                            + "already includes AMD GPU support (ROCm).")
             iconName: "system-run"
-            actionText: qsTr("Instalar IA local")
+            actionText: qsTr("Install local AI")
             installed: page.aiInstalled
             openable: true
-            openText: qsTr("Abrir o Alpaca")
+            openText: qsTr("Open Alpaca")
             globalBusy: backend.busy
             onActivated: {
                 logView.clear()
-                progressSheet.title = qsTr("Instalando IA local")
+                progressSheet.title = qsTr("Installing local AI")
                 progressSheet.open()
                 backend.installAiLocal()
             }
@@ -182,11 +177,12 @@ Kirigami.ScrollablePage {
 
         Components.ActionCard {
             Layout.fillWidth: true
-            heading: qsTr("Trilhas de linguagem")
-            description: qsTr("Instale linguagens sob demanda com o mise (por usuário, "
-                            + "sem afetar o sistema): Web/JS (Node.js), Python, Go, Rust, Java.")
+            heading: qsTr("Language tracks")
+            description: qsTr("Install languages on demand with mise (per user, without "
+                            + "affecting the system): Web/JS (Node.js), Python, Go, Rust, "
+                            + "Java.")
             iconName: "media-playlist-shuffle"
-            actionText: qsTr("Escolher linguagens")
+            actionText: qsTr("Choose languages")
             installed: false
             statusText: page.langsInstalled
             globalBusy: backend.busy
@@ -195,17 +191,18 @@ Kirigami.ScrollablePage {
 
         Components.ActionCard {
             Layout.fillWidth: true
-            heading: qsTr("Ligar GPU (NVIDIA)")
-            description: qsTr("Acelere a IA local com uma placa NVIDIA (driver + CUDA, via "
-                            + "RPM Fusion). Em placas AMD, a aceleração (ROCm) já vem junto "
-                            + "da IA local no Fedora 45. Sem GPU dedicada, roda na CPU.")
+            heading: qsTr("Turn on GPU (NVIDIA)")
+            description: qsTr("Speed up local AI with an NVIDIA card (driver + CUDA, from "
+                            + "RPM Fusion). On AMD cards, acceleration (ROCm) already "
+                            + "comes with local AI on Fedora 45. Without a dedicated GPU, "
+                            + "it runs on the CPU.")
             iconName: "preferences-desktop-display"
-            actionText: qsTr("Ativar GPU")
+            actionText: qsTr("Enable GPU")
             installed: page.gpuEnabled
             globalBusy: backend.busy
             onActivated: {
                 logView.clear()
-                progressSheet.title = qsTr("Ativando a GPU")
+                progressSheet.title = qsTr("Enabling the GPU")
                 progressSheet.open()
                 backend.enableGpu()
             }
@@ -213,11 +210,12 @@ Kirigami.ScrollablePage {
 
         Components.ActionCard {
             Layout.fillWidth: true
-            heading: qsTr("Ferramentas de dev")
-            description: qsTr("Complete seu arsenal: VS Code, extensão Cline (IA agentic no "
-                            + "editor), Open WebUI (chat web do Ollama) e Docker CE.")
+            heading: qsTr("Dev tools")
+            description: qsTr("Complete your toolkit: VS Code, the Cline extension "
+                            + "(agentic AI in the editor), Open WebUI (web chat for "
+                            + "Ollama) and Docker CE.")
             iconName: "applications-development"
-            actionText: qsTr("Escolher ferramentas")
+            actionText: qsTr("Choose tools")
             installed: false
             statusText: page.toolsInstalled
             globalBusy: backend.busy
@@ -227,17 +225,17 @@ Kirigami.ScrollablePage {
         Components.ActionCard {
             Layout.fillWidth: true
             heading: qsTr("GitHub CLI + pre-commit")
-            description: qsTr("Configure o gh (GitHub pelo terminal) e um template de "
-                            + "pre-commit com verificações de segurança (gitleaks, chaves, ShellCheck).")
+            description: qsTr("Set up gh (GitHub from the terminal) and a pre-commit "
+                            + "template with security checks (gitleaks, keys, ShellCheck).")
             iconName: "git"
-            actionText: qsTr("Configurar")
+            actionText: qsTr("Set up")
             installed: page.ghReady
             openable: true
-            openText: qsTr("Entrar no GitHub")
+            openText: qsTr("Sign in to GitHub")
             globalBusy: backend.busy
             onActivated: {
                 logView.clear()
-                progressSheet.title = qsTr("Configurando gh + pre-commit")
+                progressSheet.title = qsTr("Setting up gh + pre-commit")
                 progressSheet.open()
                 backend.setupGh()
             }
@@ -245,10 +243,10 @@ Kirigami.ScrollablePage {
         }
     }
 
-    // ---- Seleção de trilhas de linguagem ---------------------------------
+    // ---- Language track selection ----------------------------------------
     Kirigami.OverlaySheet {
         id: langSheet
-        title: qsTr("Trilhas de linguagem")
+        title: qsTr("Language tracks")
 
         ColumnLayout {
             implicitWidth: Kirigami.Units.gridUnit * 26
@@ -257,8 +255,8 @@ Kirigami.ScrollablePage {
             Controls.Label {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
-                text: qsTr("Escolha as linguagens para instalar via mise. Elas ficam "
-                         + "no seu usuário; abra um novo terminal depois de instalar.")
+                text: qsTr("Choose the languages to install with mise. They are "
+                         + "installed for your user; open a new terminal afterwards.")
             }
 
             Controls.CheckBox { id: cbNode;   text: qsTr("Web / JavaScript (Node.js)") }
@@ -269,7 +267,7 @@ Kirigami.ScrollablePage {
 
             Controls.Button {
                 Layout.alignment: Qt.AlignRight
-                text: qsTr("Instalar selecionadas")
+                text: qsTr("Install selected")
                 icon.name: "install"
                 highlighted: true
                 enabled: !backend.busy && (cbNode.checked || cbPython.checked
@@ -283,7 +281,7 @@ Kirigami.ScrollablePage {
                     if (cbJava.checked)   langs.push("java")
                     langSheet.close()
                     logView.clear()
-                    progressSheet.title = qsTr("Instalando trilhas de linguagem")
+                    progressSheet.title = qsTr("Installing language tracks")
                     progressSheet.open()
                     backend.installLangTracks(langs)
                 }
@@ -291,10 +289,10 @@ Kirigami.ScrollablePage {
         }
     }
 
-    // ---- Seleção das ferramentas de dev ----------------------------------
+    // ---- Dev tool selection ----------------------------------------------
     Kirigami.OverlaySheet {
         id: toolsSheet
-        title: qsTr("Ferramentas de dev")
+        title: qsTr("Dev tools")
 
         ColumnLayout {
             implicitWidth: Kirigami.Units.gridUnit * 28
@@ -303,18 +301,19 @@ Kirigami.ScrollablePage {
             Controls.Label {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
-                text: qsTr("Escolha o que instalar. VS Code e Docker CE são de sistema "
-                         + "(pedem senha); Cline e Open WebUI ficam no seu usuário.")
+                text: qsTr("Choose what to install. VS Code and Docker CE are "
+                         + "system-wide (they ask for a password); Cline and Open WebUI "
+                         + "are installed for your user.")
             }
 
-            Controls.CheckBox { id: cbVscode;    text: qsTr("VS Code (editor da Microsoft)") }
-            Controls.CheckBox { id: cbCline;     text: qsTr("Cline — IA agentic no editor (code/codium)") }
-            Controls.CheckBox { id: cbOpenwebui; text: qsTr("Open WebUI — chat web do Ollama (podman)") }
+            Controls.CheckBox { id: cbVscode;    text: qsTr("VS Code (Microsoft's editor)") }
+            Controls.CheckBox { id: cbCline;     text: qsTr("Cline — agentic AI in the editor (code/codium)") }
+            Controls.CheckBox { id: cbOpenwebui; text: qsTr("Open WebUI — web chat for Ollama (podman)") }
             Controls.CheckBox { id: cbDocker;    text: qsTr("Docker CE — containers") }
 
             Controls.Button {
                 Layout.alignment: Qt.AlignRight
-                text: qsTr("Instalar selecionadas")
+                text: qsTr("Install selected")
                 icon.name: "install"
                 highlighted: true
                 enabled: !backend.busy && (cbVscode.checked || cbCline.checked
@@ -327,7 +326,7 @@ Kirigami.ScrollablePage {
                     if (cbDocker.checked)    tools.push("docker")
                     toolsSheet.close()
                     logView.clear()
-                    progressSheet.title = qsTr("Instalando ferramentas de dev")
+                    progressSheet.title = qsTr("Installing dev tools")
                     progressSheet.open()
                     backend.installDevTools(tools)
                 }
@@ -335,7 +334,7 @@ Kirigami.ScrollablePage {
         }
     }
 
-    // ---- Folha de progresso com o log da instalação ----------------------
+    // ---- Progress sheet with the installation log ------------------------
     Kirigami.OverlaySheet {
         id: progressSheet
 
@@ -360,7 +359,7 @@ Kirigami.ScrollablePage {
             Controls.Label {
                 id: stepLabel
                 visible: false
-                text: qsTr("Preparando…")
+                text: qsTr("Preparing…")
             }
 
             Controls.ScrollView {
@@ -377,24 +376,25 @@ Kirigami.ScrollablePage {
 
             Controls.Button {
                 Layout.alignment: Qt.AlignRight
-                text: backend.busy ? qsTr("Instalando…") : qsTr("Fechar")
+                text: backend.busy ? qsTr("Installing…") : qsTr("Close")
                 enabled: !backend.busy
                 onClicked: progressSheet.close()
             }
         }
     }
 
-    // ---- Confirmação de reinício para aplicar o upgrade ------------------
+    // ---- Restart confirmation --------------------------------------------
     Kirigami.PromptDialog {
         id: rebootDialog
-        title: qsTr("Reiniciar e aplicar a atualização?")
-        subtitle: qsTr("A máquina vai reiniciar e aplicar a atualização num ambiente "
-                     + "offline (pode levar alguns minutos). Salve seu trabalho e feche "
-                     + "os aplicativos. Se algo falhar, dá para voltar pelo snapshot.")
+        title: qsTr("Restart and apply the update?")
+        subtitle: qsTr("The machine will restart and apply the update in an offline "
+                     + "environment (this may take a few minutes). Save your work "
+                     + "and close your applications. If something fails, you can go "
+                     + "back using the snapshot.")
         standardButtons: Kirigami.Dialog.NoButton
         customFooterActions: [
             Kirigami.Action {
-                text: qsTr("Reiniciar agora")
+                text: qsTr("Restart now")
                 icon.name: "system-reboot"
                 onTriggered: {
                     rebootDialog.close()
@@ -402,7 +402,7 @@ Kirigami.ScrollablePage {
                 }
             },
             Kirigami.Action {
-                text: qsTr("Agora não")
+                text: qsTr("Not now")
                 icon.name: "dialog-cancel"
                 onTriggered: rebootDialog.close()
             }
@@ -425,8 +425,8 @@ Kirigami.ScrollablePage {
         }
         function onFinished(ok, message) {
             logView.text += "\n" + message + "\n"
-            // Reavalia o estado mesmo em falha parcial (ex.: alguns itens do card
-            // de ferramentas instalaram e só o Open WebUI não).
+            // Also after a partial failure: some of the selected items may have
+            // been installed.
             page.refreshState()
         }
     }

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Tela de boas-vindas: a primeira coisa que o dev vê no 1º boot.
+// Welcome page, shown at first boot.
 import QtQuick
 import QtQuick.Controls as Controls
 import QtQuick.Layouts
@@ -10,7 +10,7 @@ Kirigami.Page {
 
     signal start()
 
-    title: qsTr("Bem-vindo ao CapivaraOS Marsh")
+    title: qsTr("Welcome to CapivaraOS Marsh")
     padding: Kirigami.Units.largeSpacing * 2
 
     ColumnLayout {
@@ -31,7 +31,7 @@ Kirigami.Page {
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter
             level: 1
-            text: qsTr("Sua estação de dev pronta em minutos")
+            text: qsTr("Your dev workstation, ready in minutes")
         }
 
         Controls.Label {
@@ -39,14 +39,15 @@ Kirigami.Page {
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
             opacity: 0.85
-            text: qsTr("O básico já vem instalado. A Central liga os extras opcionais — "
-                     + "IA local, trilhas de linguagem e mais — em um clique, sem terminal.")
+            text: qsTr("The basics are already installed. The Dev Center turns on "
+                     + "the optional extras — local AI, language tracks and more — "
+                     + "in one click, no terminal needed.")
         }
 
         Controls.Button {
             Layout.alignment: Qt.AlignHCenter
             Layout.topMargin: Kirigami.Units.largeSpacing
-            text: qsTr("Começar")
+            text: qsTr("Get started")
             icon.name: "go-next"
             highlighted: true
             onClicked: page.start()

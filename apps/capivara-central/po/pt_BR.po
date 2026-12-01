@@ -1,0 +1,252 @@
+# Portuguese (Brazil) translation of the COS Dev Center.
+# Copyright (C) 2026 CapivaraOS Project
+# This file is distributed under the same license as the capivara-central package.
+msgid ""
+msgstr ""
+"Project-Id-Version: capivara-central\n"
+"PO-Revision-Date: 2026-12-01 12:00-0300\n"
+"Last-Translator: CapivaraOS Project <capivaraos-bot@users.noreply.github.com>\n"
+"Language-Team: Portuguese (Brazil)\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "COS Dev Center"
+msgstr "COS Dev Center"
+
+msgid "Welcome to CapivaraOS Marsh"
+msgstr "Bem-vindo ao CapivaraOS Marsh"
+
+msgid "Your dev workstation, ready in minutes"
+msgstr "Sua estação de dev pronta em minutos"
+
+msgid "The basics are already installed. The Dev Center turns on the optional extras — local AI, language tracks and more — in one click, no terminal needed."
+msgstr "O básico já vem instalado. A Central liga os extras opcionais — IA local, trilhas de linguagem e mais — em um clique, sem terminal."
+
+msgid "Get started"
+msgstr "Começar"
+
+msgid "Install"
+msgstr "Instalar"
+
+msgid "Open"
+msgstr "Abrir"
+
+msgid "Installed"
+msgstr "Instalado"
+
+msgid "Extras for your workstation"
+msgstr "Extras para sua estação"
+
+msgid "CapivaraOS update available"
+msgstr "Atualização do CapivaraOS disponível"
+
+msgid "The update has been downloaded. Restart to apply it in an offline environment. We create a restore point (snapshot) first."
+msgstr "A atualização foi baixada. Reinicie para aplicá-la num ambiente offline. Criamos um ponto de restauração (snapshot) antes."
+
+msgid "A new version of CapivaraOS is available. You can update without reformatting, keeping your data and programs. We create a restore point (snapshot) before applying it."
+msgstr "Uma nova versão do CapivaraOS está disponível. Você pode atualizar sem formatar, mantendo seus dados e programas. Criamos um ponto de restauração (snapshot) antes de aplicar."
+
+msgid "Download update"
+msgstr "Baixar atualização"
+
+msgid "Downloading the update"
+msgstr "Baixando a atualização"
+
+msgid "Restart and apply"
+msgstr "Reiniciar e aplicar"
+
+msgid "Installed items"
+msgstr "Instalados"
+
+msgid "Open here what you have already installed with the Dev Center."
+msgstr "Abra aqui o que você já instalou pelo Dev Center."
+
+msgid "Choose what to install. We will ask for your administrator password when needed."
+msgstr "Escolha o que instalar. Pediremos sua senha de administrador quando for necessário."
+
+msgid "Local AI"
+msgstr "IA local"
+
+msgid "Run AI models on your own machine, no cloud: Ollama (engine), Alpaca (interface) and the Continue extension in VSCodium. Note: downloads several GB — on Fedora 45, Ollama already includes AMD GPU support (ROCm)."
+msgstr "Rode modelos de IA na sua máquina, sem nuvem: Ollama (motor), Alpaca (interface) e a extensão Continue no VSCodium. Atenção: baixa vários GB — no Fedora 45 o Ollama já inclui o suporte a GPU AMD (ROCm)."
+
+msgid "Install local AI"
+msgstr "Instalar IA local"
+
+msgid "Open Alpaca"
+msgstr "Abrir o Alpaca"
+
+msgid "Installing local AI"
+msgstr "Instalando IA local"
+
+msgid "Language tracks"
+msgstr "Trilhas de linguagem"
+
+msgid "Install languages on demand with mise (per user, without affecting the system): Web/JS (Node.js), Python, Go, Rust, Java."
+msgstr "Instale linguagens sob demanda com o mise (por usuário, sem afetar o sistema): Web/JS (Node.js), Python, Go, Rust, Java."
+
+msgid "Choose languages"
+msgstr "Escolher linguagens"
+
+msgid "Turn on GPU (NVIDIA)"
+msgstr "Ligar GPU (NVIDIA)"
+
+msgid "Speed up local AI with an NVIDIA card (driver + CUDA, from RPM Fusion). On AMD cards, acceleration (ROCm) already comes with local AI on Fedora 45. Without a dedicated GPU, it runs on the CPU."
+msgstr "Acelere a IA local com uma placa NVIDIA (driver + CUDA, via RPM Fusion). Em placas AMD, a aceleração (ROCm) já vem junto da IA local no Fedora 45. Sem GPU dedicada, roda na CPU."
+
+msgid "Enable GPU"
+msgstr "Ativar GPU"
+
+msgid "Enabling the GPU"
+msgstr "Ativando a GPU"
+
+msgid "Dev tools"
+msgstr "Ferramentas de dev"
+
+msgid "Complete your toolkit: VS Code, the Cline extension (agentic AI in the editor), Open WebUI (web chat for Ollama) and Docker CE."
+msgstr "Complete seu arsenal: VS Code, extensão Cline (IA agentic no editor), Open WebUI (chat web do Ollama) e Docker CE."
+
+msgid "Choose tools"
+msgstr "Escolher ferramentas"
+
+msgid "GitHub CLI + pre-commit"
+msgstr "GitHub CLI + pre-commit"
+
+msgid "Set up gh (GitHub from the terminal) and a pre-commit template with security checks (gitleaks, keys, ShellCheck)."
+msgstr "Configure o gh (GitHub pelo terminal) e um template de pre-commit com verificações de segurança (gitleaks, chaves, ShellCheck)."
+
+msgid "Set up"
+msgstr "Configurar"
+
+msgid "Sign in to GitHub"
+msgstr "Entrar no GitHub"
+
+msgid "Setting up gh + pre-commit"
+msgstr "Configurando gh + pre-commit"
+
+msgid "Choose the languages to install with mise. They are installed for your user; open a new terminal afterwards."
+msgstr "Escolha as linguagens para instalar via mise. Elas ficam no seu usuário; abra um novo terminal depois de instalar."
+
+msgid "Web / JavaScript (Node.js)"
+msgstr "Web / JavaScript (Node.js)"
+
+msgid "Python"
+msgstr "Python"
+
+msgid "Go"
+msgstr "Go"
+
+msgid "Rust"
+msgstr "Rust"
+
+msgid "Java"
+msgstr "Java"
+
+msgid "Install selected"
+msgstr "Instalar selecionadas"
+
+msgid "Installing language tracks"
+msgstr "Instalando trilhas de linguagem"
+
+msgid "Choose what to install. VS Code and Docker CE are system-wide (they ask for a password); Cline and Open WebUI are installed for your user."
+msgstr "Escolha o que instalar. VS Code e Docker CE são de sistema (pedem senha); Cline e Open WebUI ficam no seu usuário."
+
+msgid "VS Code (Microsoft's editor)"
+msgstr "VS Code (editor da Microsoft)"
+
+msgid "Cline — agentic AI in the editor (code/codium)"
+msgstr "Cline — IA agentic no editor (code/codium)"
+
+msgid "Open WebUI — web chat for Ollama (podman)"
+msgstr "Open WebUI — chat web do Ollama (podman)"
+
+msgid "Docker CE — containers"
+msgstr "Docker CE — containers"
+
+msgid "Installing dev tools"
+msgstr "Instalando ferramentas de dev"
+
+msgid "Preparing…"
+msgstr "Preparando…"
+
+msgid "Installing…"
+msgstr "Instalando…"
+
+msgid "Close"
+msgstr "Fechar"
+
+msgid "Restart and apply the update?"
+msgstr "Reiniciar e aplicar a atualização?"
+
+msgid "The machine will restart and apply the update in an offline environment (this may take a few minutes). Save your work and close your applications. If something fails, you can go back using the snapshot."
+msgstr "A máquina vai reiniciar e aplicar a atualização num ambiente offline (pode levar alguns minutos). Salve seu trabalho e feche os aplicativos. Se algo falhar, dá para voltar pelo snapshot."
+
+msgid "Restart now"
+msgstr "Reiniciar agora"
+
+msgid "Not now"
+msgstr "Agora não"
+
+msgid "Preparing to install local AI…"
+msgstr "Preparando instalação da IA local…"
+
+msgid "No language selected."
+msgstr "Nenhuma linguagem selecionada."
+
+msgid "Preparing language tracks…"
+msgstr "Preparando trilhas de linguagem…"
+
+msgid "Preparing to enable the GPU…"
+msgstr "Preparando a ativação da GPU…"
+
+msgid "No tool selected."
+msgstr "Nenhuma ferramenta selecionada."
+
+msgid "Preparing dev tools…"
+msgstr "Preparando ferramentas de dev…"
+
+msgid "Setting up gh + pre-commit…"
+msgstr "Configurando gh + pre-commit…"
+
+msgid "Downloading the CapivaraOS update…"
+msgstr "Baixando a atualização do CapivaraOS…"
+
+msgid "Restarting to apply the update…"
+msgstr "Reiniciando para aplicar a atualização…"
+
+msgid "A task is already running; wait for it to finish."
+msgstr "Já há uma tarefa em andamento; aguarde terminar."
+
+msgid "A system installation (dnf) is already running; wait for it to finish (local AI is large because of ROCm)."
+msgstr "Já há uma instalação de sistema (dnf) em andamento; aguarde terminar (a IA local é pesada por causa do ROCm)."
+
+msgid "An installation is already running on this system."
+msgstr "Há uma instalação em andamento no sistema."
+
+msgid "Done!"
+msgstr "Concluído!"
+
+msgid "The update has been downloaded. Restart to apply it."
+msgstr "Download da atualização concluído. Reinicie para aplicar."
+
+msgid "Installation finished successfully."
+msgstr "Instalação concluída com sucesso."
+
+msgid "Failed"
+msgstr "Falhou"
+
+msgid "main.qml not found"
+msgstr "main.qml não encontrado"
+
+msgid "Installed: %1"
+msgstr "Instalado: %1"
+
+#, python-brace-format
+msgid "Could not start the process ({error})."
+msgstr "Erro ao iniciar o processo ({error})."
+
+#, python-brace-format
+msgid "The operation ended with an error (code {code})."
+msgstr "A operação terminou com erro (código {code})."

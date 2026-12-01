@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Janela principal da COS Dev Center.
+// Main window of the COS Dev Center.
 import QtQuick
 import QtQuick.Controls as Controls
 import org.kde.kirigami as Kirigami
@@ -13,11 +13,8 @@ Kirigami.ApplicationWindow {
     minimumWidth: Kirigami.Units.gridUnit * 30
     minimumHeight: Kirigami.Units.gridUnit * 24
 
-    // Sem sidebar global: é um fluxo de onboarding, então usamos o pageStack.
-    // Coluna ÚNICA: numa janela larga o pageStack mostraria a boas-vindas e o
-    // catálogo lado a lado (2 colunas), fazendo o "Começar" parecer que não
-    // navega. Em coluna única ele desliza a tela cheia p/ o catálogo, com botão
-    // de voltar no cabeçalho.
+    // Single column: in a wide window the pageStack would show the welcome page
+    // and the catalog side by side, so "Get started" would seem to do nothing.
     pageStack.globalToolBar.style: Kirigami.ApplicationHeaderStyle.ToolBar
     pageStack.columnView.columnResizeMode: Kirigami.ColumnView.SingleColumn
     pageStack.initialPage: welcomePage

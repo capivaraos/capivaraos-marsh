@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Card de uma ação opcional do catálogo (título, descrição, ícone e botão).
+// Card for one optional action of the catalog.
 import QtQuick
 import QtQuick.Controls as Controls
 import QtQuick.Layouts
@@ -11,15 +11,15 @@ Kirigami.AbstractCard {
     property string heading: ""
     property string description: ""
     property string iconName: "applications-other"
-    property string actionText: qsTr("Instalar")
+    property string actionText: qsTr("Install")
     property bool installed: false
-    // Resumo opcional do que já está instalado (cards de seleção múltipla, ex.:
-    // "Python, Go"). Aparece SEM esconder o botão de ação (dá p/ instalar mais).
+    // Optional summary of what is installed, for multiple-choice cards. It does
+    // not hide the action button, since more can be installed.
     property string statusText: ""
-    // Quando instalado, oferece um botão "Abrir" (ex.: abrir o Alpaca).
+    // Offers an "Open" button once installed.
     property bool openable: false
-    property string openText: qsTr("Abrir")
-    // Desabilita o botão quando outra tarefa está rodando.
+    property string openText: qsTr("Open")
+    // Disables the button while another task is running.
     property bool globalBusy: false
 
     signal activated()
@@ -63,12 +63,11 @@ Kirigami.AbstractCard {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
                     color: Kirigami.Theme.positiveTextColor
-                    text: qsTr("Instalado: ") + card.statusText
+                    text: qsTr("Installed: %1").arg(card.statusText)
                 }
             }
         }
 
-        // Estado "já instalado" x botão de ação.
         RowLayout {
             Layout.alignment: Qt.AlignVCenter
             spacing: Kirigami.Units.smallSpacing
@@ -79,11 +78,10 @@ Kirigami.AbstractCard {
                 implicitHeight: Kirigami.Units.iconSizes.small
             }
             Controls.Label {
-                text: qsTr("Instalado")
+                text: qsTr("Installed")
                 opacity: 0.8
             }
         }
-        // Abrir o app instalado (só quando instalado e o card suporta abrir).
         Controls.Button {
             Layout.alignment: Qt.AlignVCenter
             visible: card.installed && card.openable
