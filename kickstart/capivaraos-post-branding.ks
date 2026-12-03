@@ -164,4 +164,33 @@ if [ -f /usr/share/applications/liveinst.desktop ]; then
         echo 'Icon=/usr/share/pixmaps/capivaraos-white.png' >> /usr/share/applications/liveinst.desktop
 fi
 
+# ── Live session: no screen lock ──────────────────────────────────────────────
+# liveuser has an empty password and livesys-kde leaves the KDE screen locker on.
+#
+# livesys sources /var/lib/livesys/livesys-session-extra (its hook for derived
+# spins) only on a live boot (rd.live.image), once, as root, after livesys-kde
+# and before it hands the live user's home over to liveuser. The hook returns
+# at once unless it runs from live media, and writes only to that home, so the
+# installed system keeps the normal locker.
+#
+# kwriteconfig6 merges the keys, keeping the greeter wallpaper from
+# /etc/skel/.config/kscreenlockerrc. The file is sourced into livesys-main:
+# no "exit", and the variable is unset at the end.
+install -d -m 0755 /var/lib/livesys
+cat > /var/lib/livesys/livesys-session-extra << 'EXTRAEOF'
+# CapivaraOS: turn off the screen locker for liveuser.
+# Written by kickstart/capivaraos-post-branding.ks.
+[ -d /run/rootfsbase ] || [ -b /dev/mapper/live-base ] || return 0
+capivaraos_lockrc=~liveuser/.config/kscreenlockerrc
+mkdir -p ~liveuser/.config
+if command -v kwriteconfig6 > /dev/null 2>&1; then
+  kwriteconfig6 --file "$capivaraos_lockrc" --group Daemon --key Autolock false
+  kwriteconfig6 --file "$capivaraos_lockrc" --group Daemon --key LockOnResume false
+else
+  printf '\n[Daemon]\nAutolock=false\nLockOnResume=false\n' >> "$capivaraos_lockrc"
+fi
+unset capivaraos_lockrc
+EXTRAEOF
+chmod 0644 /var/lib/livesys/livesys-session-extra
+
 %end
