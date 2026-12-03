@@ -1,48 +1,59 @@
 # COS Dev Center
 
-App de onboarding em português do **CapivaraOS Marsh** (linha 2.x). No primeiro
-boot, oferece instalar em um clique os extras **opcionais** da estação de dev —
-os que tiramos da ISO na Fase 1 para deixá-la enxuta (ver FEAT-89/FEAT-90).
+Onboarding app of **CapivaraOS Marsh**. At the first login it offers one-click
+installation of the **optional** extras of the development workstation.
 
-- **UI:** QML/Kirigami (nativa do KDE Plasma).
-- **Backend:** PySide6 (`backend.py`) — orquestra os installs e transmite o
-  progresso ao QML linha a linha.
-- **Privilégio:** as etapas que exigem root (dnf/systemctl/flatpak `--system`)
-  são elevadas por `pkexec`, casando com a polkit action
-  `org.capivaraos.central.setup-ai`. O app nunca roda como root.
+- **Interface:** QML/Kirigami (native to KDE Plasma).
+- **Backend:** PySide6 (`backend.py`) runs the installs and streams their
+  progress to QML line by line.
+- **Privilege:** the steps that need root (dnf, systemctl, flatpak `--system`)
+  are elevated by `pkexec` through the polkit actions in
+  `data/org.capivaraos.central.policy`. The app never runs as root.
 
-## MVP (0.1.0)
+## Running in development
 
-Casca do onboarding + primeiro card funcional: **IA local** = Ollama (motor) +
-Alpaca (interface, Flatpak) + extensão Continue no VSCodium.
-
-Próximas levas: trilhas de linguagem (mise), ligar GPU (ROCm/CUDA), VS Code /
-Cline / Docker CE, `gh` login + template de pre-commit.
-
-## Rodar em desenvolvimento
-
-Requer `python3-pyside6`, `kf6-kirigami` e `kf6-qqc2-desktop-style`:
+Needs `python3-pyside6`, `kf6-kirigami` and `kf6-qqc2-desktop-style`:
 
 ```bash
 python3 capivara-central.py
 ```
 
-Em dev, os helpers são resolvidos na pasta `libexec/` ao lado; a etapa de root
-só funciona de verdade no sistema instalado (caminho `/usr/libexec`).
+Without the package installed, the QML and the helpers come from the folders
+next to the app. The root step only works on an installed system
+(`/usr/libexec`).
 
-## Build do RPM
+## Translations
+
+The source text of the window (QML and Python) is English. Mark text with
+`qsTr()` in QML and `_()` in Python, and add its translation to every file in
+`po/`. The check runs in the RPM build and by hand (needs `gettext`):
 
 ```bash
-./rpm/build-rpm.sh   # gera ~/rpmbuild/RPMS/noarch/capivara-central-*.rpm
+python3 tests/check-i18n.py
+```
+
+To try a translation without the package installed:
+
+```bash
+mkdir -p locale/pt_BR/LC_MESSAGES
+msgfmt po/pt_BR.po -o locale/pt_BR/LC_MESSAGES/capivara-central.mo
+LANGUAGE=pt_BR python3 capivara-central.py
+```
+
+## Building the RPM
+
+```bash
+./rpm/build-rpm.sh   # writes ~/rpmbuild/RPMS/noarch/capivara-central-*.rpm
 ```
 
 ## Layout
 
-| Caminho | Papel |
+| Path | Role |
 |---|---|
-| `capivara-central.py` | Ponto de entrada (carrega o QML, injeta o backend) |
-| `backend.py` | Ponte QML↔sistema (QProcess + sinais de progresso) |
-| `qml/` | Telas Kirigami (boas-vindas, catálogo, cards) |
-| `libexec/setup-ai` | Orquestrador da IA local (roda como usuário) |
-| `libexec/install-ai-system` | Parte root (via pkexec) |
-| `data/` | `.desktop`, polkit `.policy`, ícone |
+| `capivara-central.py` | Entry point (loads the QML and the backend) |
+| `backend.py` | Bridge between QML and the system (QProcess, progress signals) |
+| `i18n.py` | Translation loading |
+| `po/` | Translations |
+| `qml/` | Kirigami pages (welcome, catalog, cards) |
+| `libexec/` | Scripts run by the app; `install-*` and `upgrade-system` run as root through pkexec |
+| `data/` | `.desktop` files, polkit policy, icons |

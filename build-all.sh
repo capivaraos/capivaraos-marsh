@@ -1,15 +1,13 @@
 #!/bin/bash
-# Build completo do CapivaraOS Marsh (Fedora 45 KDE): instala dependências,
-# gera o RPM capivaraos-branding, monta um repositório local com ele e
-# constrói a ISO live com livemedia-creator.
+# Full build of CapivaraOS Marsh (Fedora 45 KDE): installs the dependencies,
+# builds the RPMs, sets up a local repository with them and builds the live ISO
+# with livemedia-creator.
 #
-# Requer privilégios de root (dnf install + livemedia-creator --no-virt) e
-# acesso à rede (pacotes do Fedora). O tema é 100% próprio (pacote
-# capivaraos-branding) — não há mais git clone de temas de terceiros no %post
-# (WhiteSur aposentado, FEAT-91 D5). Recomenda-se rodar num terminal interativo
-# (a senha do sudo será solicitada e o build pode levar bastante tempo).
+# Needs root (dnf install and livemedia-creator --no-virt) and network access
+# (Fedora packages). Run it in an interactive terminal: it asks for the sudo
+# password and takes a long time.
 #
-# Uso:
+# Usage:
 #   ./build-all.sh
 
 set -euo pipefail
@@ -19,8 +17,8 @@ REPO_DIR=/var/tmp/capivaraos-repo
 RESULT_DIR=/var/tmp/capivaraos-marsh-result
 ISO_NAME=CapivaraOS-Marsh-2.0.0-x86_64.iso
 
-echo "==> 1/4: Instalando dependências (lorax, rpm-build, ImageMagick, git, createrepo_c)..."
-sudo dnf install -y lorax rpm-build ImageMagick git createrepo_c
+echo "==> 1/4: Installing dependencies (lorax, rpm-build, ImageMagick, git, createrepo_c, gettext)..."
+sudo dnf install -y lorax rpm-build ImageMagick git createrepo_c gettext
 
 echo "==> 2/4: Construindo RPMs (capivaraos-branding + capivara-central + capivaraos-repos + capivaraos-upgrade)..."
 "$SCRIPT_DIR/rpm/build-rpm.sh"
@@ -30,18 +28,12 @@ echo "==> 2/4: Construindo RPMs (capivaraos-branding + capivara-central + capiva
 "$SCRIPT_DIR/rpm/build-rpm-upgrade.sh"
 
 echo "==> 3/4: Criando repositório local em ${REPO_DIR}..."
-# BUG CORRIGIDO (2026-06-25): ~/rpmbuild/RPMS/noarch/ acumula RPMs
-# "capivaraos-branding" de TODAS as spins buildadas na mesma máquina (Marsh,
-# Pup, Snout). Copiar com glob "capivaraos-branding-*.rpm" SEM filtro de
-# versão (como antes) pegaria TODOS eles, e um "dnf update"/instalação
-# poderia escolher o de outra spin (Release mais alto "ganha" na
-# comparação de NEVRA, mesmo entre pacotes de spins diferentes — já
-# aconteceu de fato com Pup vs. Snout, que compartilham Version=1.0.0).
-# Agora resolvemos a NEVRA EXATA deste spec (Version E Release) via
-# "rpmspec -q", garantindo que copiamos só o RPM desta spin.
+# ~/rpmbuild/RPMS/noarch/ holds the RPMs of every spin built on this machine.
+# A "capivaraos-branding-*.rpm" glob would take all of them, and dnf could then
+# pick another spin's package: the highest NEVRA wins.
 mkdir -p "$REPO_DIR"
-# Resolve a NEVRA EXATA de cada spec (Version E Release) e copia só o RPM
-# desta spin — ~/rpmbuild/RPMS/noarch é compartilhado pelas 3 spins.
+# Resolves the exact NEVRA (Version and Release) of each spec and copies only
+# this spin's RPM.
 for SPEC in "$SCRIPT_DIR/rpm/capivaraos-branding.spec" \
             "$SCRIPT_DIR/rpm/capivaraos-wallpapers.spec" \
             "$SCRIPT_DIR/apps/capivara-central/rpm/capivara-central.spec" \
@@ -52,12 +44,12 @@ for SPEC in "$SCRIPT_DIR/rpm/capivaraos-branding.spec" \
     [ -f "$RPM_FILE" ] || { echo "ERRO: RPM esperado não encontrado: ${RPM_FILE}" >&2; exit 1; }
     cp -v "$RPM_FILE" "$REPO_DIR/"
 done
-# ── COS Config Center (app de configuração do sistema) ──────────────────────
-# Não é buildado aqui: vem JÁ ASSINADO do nosso repositório, o mesmo pacote
-# que o usuário recebe por update. Baixamos a versão mais nova do canal e
-# conferimos a assinatura com a chave pública do projeto (num rpmdb isolado)
-# antes de pôr no repo local — a confiança vem da assinatura, não do host.
-# Canal: "testing" até o pacote ser promovido; depois COS_CONFIG_CHANNEL=stable.
+# -- COS Config Center -------------------------------------------------------
+# Not built here: it comes already signed from our repository, the same package
+# users get as an update. Takes the newest version of the channel and checks its
+# signature against the project's public key, in an isolated rpmdb, before
+# adding it to the local repository: trust comes from the signature, not the host.
+# Channel: "testing", unless COS_CONFIG_CHANNEL=stable is set.
 COS_CONFIG_CHANNEL="${COS_CONFIG_CHANNEL:-testing}"
 COS_CONFIG_URL="https://repo.capivaraos.org/marsh/f45/x86_64/${COS_CONFIG_CHANNEL}/"
 echo "  baixando cos-config de ${COS_CONFIG_URL}"
@@ -85,10 +77,9 @@ createrepo_c "$REPO_DIR"
 echo "==> 4/4: Gerando ISO com livemedia-creator (pode levar bastante tempo)..."
 sudo rm -rf "$RESULT_DIR"
 
-# O anaconda (rodando via --no-virt/unshare) resolve "%include caminho.ks"
-# em relação ao seu próprio cwd, que não é o diretório deste projeto — por
-# isso "achatamos" o kickstart num único arquivo sem %include antes de
-# chamar o livemedia-creator. Ver kickstart/ks-flatten.py.
+# anaconda (run through --no-virt/unshare) resolves "%include file.ks" against
+# its own cwd, which is not this project's directory, so the kickstart is
+# flattened into a single file first. See kickstart/ks-flatten.py.
 FLAT_KS=/var/tmp/capivaraos-marsh-flat.ks
 sudo rm -f "$FLAT_KS"
 ( cd "$SCRIPT_DIR/kickstart" && python3 ks-flatten.py capivaraos-marsh.ks > "$FLAT_KS" )
@@ -102,11 +93,9 @@ sudo livemedia-creator --ks="$FLAT_KS" \
     --volid="CapivaraOS Marsh 2.0.0" --variant="CapivaraOS Marsh" \
     --releasever=45
 
-# ── TRAVA: a ISO PRECISA conter os updates do Fedora ────────────────────────
-# As ISOs 1.1.2/1.1.3 saíram só com o Fedora 44 GA porque o repo 'updates' não
-# foi aplicado na composição (BUG-29). Sem esta trava, uma ISO desatualizada
-# passa batido até o usuário ver ~1068 pacotes de update no primeiro boot.
-# Comparamos o kernel que entrou na ISO com o mais novo do repo 'updates'.
+# -- The ISO must contain the Fedora updates ---------------------------------
+# Without this check, an ISO composed without the 'updates' repository would go
+# unnoticed. Compares the kernel in the ISO with the newest one in 'updates'.
 echo
 echo "==> Verificando se a ISO recebeu os updates do Fedora..."
 ISO_KERNEL=$(grep -o "vmlinuz-[0-9][^ ']*" "$LIVEMEDIA_LOG" 2>/dev/null \
@@ -129,7 +118,7 @@ elif [ -z "$LATEST_KERNEL" ]; then
     echo "AVISO: não consegui consultar o repo updates (rede?); trava pulada." >&2
 elif [ "$ISO_KERNEL" != "$LATEST_KERNEL" ]; then
     echo "ERRO: a ISO saiu com kernel ${ISO_KERNEL}, mas o repo updates tem ${LATEST_KERNEL}." >&2
-    echo "      O repo 'updates' NÃO foi aplicado — a ISO está DESATUALIZADA (BUG-29)." >&2
+    echo "      O repo 'updates' NÃO foi aplicado — a ISO está DESATUALIZADA." >&2
     echo "      Logs de diagnóstico do anaconda para descobrir o porquê:" >&2
     echo "        - host:  ${SCRIPT_DIR}/packaging.log e dnf.librepo.log (se sobreviveram)" >&2
     echo "        - ISO:   /var/log/capivaraos-compose/ (monte a ISO para ler)" >&2
@@ -138,12 +127,10 @@ else
     echo "==> OK: ISO com kernel ${ISO_KERNEL} (bate com o repo updates)."
 fi
 
-# NOTA: o título do menu de boot ("Start CapivaraOS Marsh 2 45") vem do próprio
-# --project acima + @VERSION@ (releasever) que o lorax grava no grub.cfg no
-# COMPOSE. É o jeito que funciona no F45 (o retítulo PÓS-build via xorriso NÃO
-# pega no F45 — dava sempre o "AVISO: não consegui reescrever o grub.cfg"; bloco
-# removido por isso). Para mudar a série, editar o --project; o "45" acompanha o
-# releasever sozinho. (Mesmo approach do Pup e do Snout.)
+# The boot menu title ("Start CapivaraOS Marsh 2 45") comes from --project above
+# plus @VERSION@ (releasever), which lorax writes to grub.cfg during the compose.
+# On F45, rewriting the title afterwards with xorriso does not work. To change
+# the series, edit --project; the "45" follows releasever.
 
 echo
 echo "==> Concluído! ISO em: ${RESULT_DIR}/${ISO_NAME}"

@@ -1,20 +1,21 @@
-# Logs e artefatos de build do livemedia-creator / anaconda (gerados a cada
-# build, nao fazem parte do codigo-fonte)
+# Build logs and artifacts of livemedia-creator / anaconda
 anaconda/
 *.log
 
-# RPM gerado localmente (ver rpm/build-rpm.sh) e repositorio local de build
+# Locally built RPMs and local build repository
 *.rpm
 
-# Python bytecode do app capivara-central
+# Python bytecode
 __pycache__/
 *.pyc
 
-# CHAVE PRIVADA de assinatura do repo — NUNCA versionar (ver keys/README.md).
-# A pública (keys/RPM-GPG-KEY-capivaraos) É versionada de propósito.
+# Translations compiled in development
+/apps/capivara-central/locale/
+
+# Private keys are never committed. keys/RPM-GPG-KEY-capivaraos is public.
 *PRIVATE*
 keys/*secret*
 keys/*.sec.asc
 
-# Repositório publicado localmente pelo publish-repo.sh (assinado; local só).
+# Repository published locally by publish-repo.sh
 /out/
