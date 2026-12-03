@@ -11,15 +11,15 @@ ACTION="${1:-download}"
 SYS_HELPER=/usr/libexec/capivara-central/upgrade-system
 
 command -v capivaraos-upgrade >/dev/null 2>&1 || {
-    echo "ERRO: a ferramenta de atualização (capivaraos-upgrade) não está instalada."
+    echo "ERROR: the update tool (capivaraos-upgrade) is not installed."
     exit 1
 }
-[ -x "$SYS_HELPER" ] || { echo "ERRO: helper de administrador ausente ($SYS_HELPER)."; exit 1; }
+[ -x "$SYS_HELPER" ] || { echo "ERROR: administrator helper not found: $SYS_HELPER"; exit 1; }
 
 case "$ACTION" in
-    download) echo ">>> Baixando a atualização (pode pedir sua senha)" ;;
-    reboot)   echo ">>> Reiniciando para aplicar a atualização (pode pedir sua senha)" ;;
-    *) echo "uso: setup-upgrade download|reboot"; exit 2 ;;
+    download) echo ">>> Downloading the update (may ask for your password)" ;;
+    reboot)   echo ">>> Restarting to apply the update (may ask for your password)" ;;
+    *) echo "usage: setup-upgrade download|reboot"; exit 2 ;;
 esac
 
 pkexec "$SYS_HELPER" "$ACTION"

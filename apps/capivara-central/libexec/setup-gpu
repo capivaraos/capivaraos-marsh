@@ -9,19 +9,19 @@ set -uo pipefail
 
 SYS_HELPER=/usr/libexec/capivara-central/install-gpu-system
 
-echo ">>> Preparando a ativação da GPU (pode pedir sua senha)"
+echo ">>> Preparing to enable the GPU (may ask for your password)"
 if [ -x "$SYS_HELPER" ]; then
     pkexec "$SYS_HELPER"
     rc=$?
 else
-    echo "ERRO: helper de administrador não encontrado em $SYS_HELPER"
+    echo "ERROR: administrator helper not found: $SYS_HELPER"
     rc=1
 fi
 
 if [ "$rc" -ne 0 ]; then
-    echo "A ativação da GPU falhou (código $rc)."
+    echo "Enabling the GPU failed. Code: $rc"
     exit "$rc"
 fi
 
-echo ">>> GPU configurada. Se você tem NVIDIA, reinicie para concluir."
+echo ">>> GPU set up. If you have an NVIDIA card, restart to finish."
 exit 0

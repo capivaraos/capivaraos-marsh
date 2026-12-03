@@ -2,8 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Checks the translations.
 
-The QML and Python text must have no Portuguese accents, and every marked string
-must be translated in every po file, with the same %n placeholders.
+The QML and Python text and the double-quoted echo messages of the helpers must
+have no Portuguese accents. Every marked string and helper message must be
+translated in every po file, with the same %n placeholders.
 
 Needs xgettext and msgfmt (gettext). Exits with 1 and the list of problems.
 """
@@ -19,6 +20,7 @@ import gettext
 APP = pathlib.Path(__file__).resolve().parent.parent
 QML = sorted(APP.glob("qml/**/*.qml"))
 PY = sorted(APP.glob("*.py"))
+HELPERS = sorted(p for p in APP.glob("libexec/*") if p.is_file())
 ACCENTED = set("áàâãéêíóôõúçÁÀÂÃÉÊÍÓÔÕÚÇ")
 
 
@@ -29,6 +31,22 @@ def catalog(po):
         with mo.open("rb") as f:
             t = gettext.GNUTranslations(f)
     return {k: v for k, v in t._catalog.items() if k}
+
+
+def helper_lines():
+    """Messages of the helpers, with the "log" context."""
+    ids = set()
+    for path in HELPERS:
+        for text in re.findall(r'\becho "((?:[^"\\]|\\.)*)"', path.read_text()):
+            text = text.removeprefix(">>> ").replace('\\"', '"')
+            if text.startswith("$"):
+                continue
+            # A variable is only translatable at the end, after ": ".
+            fixed = re.sub(r": \$(\w+|\{\w+(\[\*\])?\})$", ":", text)
+            if "$" in fixed:
+                problems.append(f"{path.name}: variable inside the text: {text}")
+            ids.add("log\x04" + fixed)
+    return ids
 
 
 def extract(files, language, keyword):
@@ -51,8 +69,8 @@ def extract(files, language, keyword):
 
 
 problems = []
-used = extract(QML, "JavaScript", "qsTr") | extract(PY, "Python", "_")
-if len(used) < 50:
+used = helper_lines() | extract(QML, "JavaScript", "qsTr") | extract(PY, "Python", "_")
+if len(used) < 120:
     problems.append(f"only {len(used)} strings extracted")
 problems += [f"accented text: {s}" for s in sorted(used) if ACCENTED & set(s)]
 for path in QML + PY:

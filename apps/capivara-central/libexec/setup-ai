@@ -10,28 +10,28 @@ set -uo pipefail
 
 SYS_HELPER=/usr/libexec/capivara-central/install-ai-system
 
-echo ">>> Instalando o motor de IA (pode pedir sua senha)"
+echo ">>> Installing the AI engine (may ask for your password)"
 if [ -x "$SYS_HELPER" ]; then
     pkexec "$SYS_HELPER"
     rc=$?
 else
-    echo "ERRO: helper de administrador não encontrado em $SYS_HELPER"
+    echo "ERROR: administrator helper not found: $SYS_HELPER"
     rc=1
 fi
 if [ "$rc" -ne 0 ]; then
-    echo "A etapa de administrador falhou (código $rc)."
+    echo "The administrator step failed. Code: $rc"
     exit "$rc"
 fi
 
-echo ">>> Instalando a extensão Continue no VSCodium"
+echo ">>> Installing the Continue extension in VSCodium"
 if command -v codium >/dev/null 2>&1; then
     # O VSCodium já vem configurado com o registro Open VSX (ver
     # capivaraos-post-devstation.ks), de onde a extensão Continue é baixada.
     codium --install-extension Continue.continue --force \
-        || echo "AVISO: não consegui instalar a extensão Continue; instale manualmente pelo VSCodium."
+        || echo "WARNING: could not install the Continue extension; install it manually in VSCodium."
 else
-    echo "AVISO: VSCodium não encontrado; pulei a extensão Continue."
+    echo "WARNING: VSCodium not found; skipped the Continue extension."
 fi
 
-echo ">>> Tudo pronto! Abra o Alpaca para conversar com a IA local."
+echo ">>> All done! Open Alpaca to chat with the local AI."
 exit 0

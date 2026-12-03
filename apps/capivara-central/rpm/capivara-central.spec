@@ -1,6 +1,6 @@
 Name:           capivara-central
 Version:        0.3.0
-Release:        1%{?dist}.marsh
+Release:        2%{?dist}.marsh
 Summary:        COS Dev Center — CapivaraOS Marsh onboarding
 
 # The app is GPLv3; the "COS Dev" icon is a reserved trademark.
@@ -103,6 +103,13 @@ install -Dm0644 data/org.capivaraos.Central-autostart.desktop \
 %{_sysconfdir}/skel/.config/autostart/org.capivaraos.Central.desktop
 
 %changelog
+* Tue Dec 01 2026 CapivaraOS Bot <capivaraos-bot@users.noreply.github.com> - 0.3.0-2.marsh
+- Installation steps are in English, with a Brazilian Portuguese translation,
+  and follow the session language. Password prompts follow the system locale.
+  Output of other tools is not translated; capivaraos-upgrade prints in
+  Portuguese.
+- Comments written to .bashrc and to the sample pre-commit file are in English.
+
 * Tue Dec 01 2026 CapivaraOS Bot <capivaraos-bot@users.noreply.github.com> - 0.3.0-1.marsh
 - The app window and menu entry are in English, with a Brazilian Portuguese
   translation, and follow the session language. Installation steps and

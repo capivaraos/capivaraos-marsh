@@ -24,9 +24,13 @@ next to the app. The root step only works on an installed system
 
 ## Translations
 
-The source text of the window (QML and Python) is English. Mark text with
-`qsTr()` in QML and `_()` in Python, and add its translation to every file in
-`po/`. The check runs in the RPM build and by hand (needs `gettext`):
+The helpers print their own messages as fixed English lines (`echo "..."`, the
+only form the check reads), and the app translates them for display (`msgctxt "log"` in the po file). A variable is only allowed at the
+end of the line, after `: `.
+
+The source text is English. Mark text with `qsTr()` in QML and `_()` in Python,
+and add its translation to every file in `po/`. The check runs in the RPM build
+and by hand (needs `gettext`):
 
 ```bash
 python3 tests/check-i18n.py

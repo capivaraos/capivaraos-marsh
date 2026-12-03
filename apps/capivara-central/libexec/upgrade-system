@@ -9,10 +9,10 @@ set -euo pipefail
 
 ACTION="${1:-}"
 UPG=/usr/bin/capivaraos-upgrade
-[ -x "$UPG" ] || { echo "ERRO: capivaraos-upgrade não encontrado ($UPG)." >&2; exit 1; }
+[ -x "$UPG" ] || { echo "ERROR: capivaraos-upgrade not found: $UPG" >&2; exit 1; }
 
 case "$ACTION" in
     download) exec "$UPG" download --yes ;;
     reboot)   exec "$UPG" reboot --yes ;;
-    *) echo "uso: upgrade-system download|reboot" >&2; exit 2 ;;
+    *) echo "usage: upgrade-system download|reboot" >&2; exit 2 ;;
 esac

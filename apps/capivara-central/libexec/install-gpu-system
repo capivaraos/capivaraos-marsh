@@ -27,37 +27,37 @@ case "${1:-}" in
     amd|nvidia|unknown) VENDOR="$1" ;;
     *)                  VENDOR="$(detect_vendor)" ;;
 esac
-echo ">>> GPU detectada: ${VENDOR}"
+echo ">>> GPU detected: ${VENDOR}"
 
 FEDORA="$(rpm -E %fedora)"
 
 case "$VENDOR" in
   amd)
-    echo ">>> Instalando o stack ROCm (AMD) — inferência via HIP"
+    echo ">>> Installing the ROCm stack (AMD): inference through HIP"
     dnf install -y rocminfo rocm-hip rocm-runtime \
-        || { echo "ERRO: falha ao instalar o ROCm."; exit 1; }
+        || { echo "ERROR: could not install ROCm."; exit 1; }
     ;;
   nvidia)
-    echo ">>> Habilitando RPM Fusion (free + nonfree) para o driver NVIDIA + CUDA"
+    echo ">>> Enabling RPM Fusion (free + nonfree) for the NVIDIA driver + CUDA"
     dnf install -y \
       "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-${FEDORA}.noarch.rpm" \
       "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-${FEDORA}.noarch.rpm" \
-      || echo "AVISO: RPM Fusion talvez já esteja habilitado; seguindo."
-    echo ">>> Instalando o driver NVIDIA e as bibliotecas CUDA (pode demorar)"
+      || echo "WARNING: RPM Fusion may already be enabled; continuing."
+    echo ">>> Installing the NVIDIA driver and the CUDA libraries (may take a while)"
     dnf install -y akmod-nvidia xorg-x11-drv-nvidia-cuda \
-        || { echo "ERRO: falha ao instalar o driver NVIDIA/CUDA."; exit 1; }
-    echo "NOTA: o módulo do kernel (akmod) é compilado após o próximo reinício."
-    echo "      REINICIE a máquina para concluir a ativação da GPU NVIDIA."
+        || { echo "ERROR: could not install the NVIDIA/CUDA driver."; exit 1; }
+    echo "NOTE: the kernel module (akmod) is built after the next restart."
+    echo "      RESTART the machine to finish enabling the NVIDIA GPU."
     ;;
   *)
-    echo "Não identifiquei uma GPU AMD ou NVIDIA dedicada."
-    echo "A IA local continua funcionando na CPU. Nada a instalar."
+    echo "No dedicated AMD or NVIDIA GPU found."
+    echo "Local AI keeps running on the CPU. Nothing to install."
     exit 0
     ;;
 esac
 
-echo ">>> Reiniciando o serviço do Ollama para detectar a GPU"
+echo ">>> Restarting the Ollama service to detect the GPU"
 systemctl restart ollama.service \
-    || echo "AVISO: não consegui reiniciar o ollama agora (talvez não esteja instalado)."
-echo ">>> Etapa de administrador concluída"
+    || echo "WARNING: could not restart ollama now (it may not be installed)."
+echo ">>> Administrator step finished"
 exit 0

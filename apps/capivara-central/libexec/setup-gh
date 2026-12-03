@@ -13,11 +13,11 @@ SYS_HELPER=/usr/libexec/capivara-central/install-gh-system
 
 # --- Garante gh + pre-commit instalados ------------------------------------
 if ! command -v gh >/dev/null 2>&1 || ! command -v pre-commit >/dev/null 2>&1; then
-    echo ">>> Instalando gh e pre-commit (pode pedir sua senha)"
+    echo ">>> Installing gh and pre-commit (may ask for your password)"
     if [ -x "$SYS_HELPER" ]; then
-        pkexec "$SYS_HELPER" || { echo "Falha ao instalar gh/pre-commit."; exit 1; }
+        pkexec "$SYS_HELPER" || { echo "Could not install gh/pre-commit."; exit 1; }
     else
-        echo "ERRO: helper de administrador não encontrado em $SYS_HELPER"
+        echo "ERROR: administrator helper not found: $SYS_HELPER"
         exit 1
     fi
 fi
@@ -27,8 +27,8 @@ CFG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/capivara-central"
 mkdir -p "$CFG_DIR"
 SAMPLE="$CFG_DIR/pre-commit-config.sample.yaml"
 cat > "$SAMPLE" <<'EOF'
-# Template CapivaraOS de pre-commit (segurança shift-left).
-# Copie para a raiz do seu projeto como .pre-commit-config.yaml e rode:
+# CapivaraOS pre-commit template (shift-left security).
+# Copy to the root of your project as .pre-commit-config.yaml and run:
 #   pre-commit install
 repos:
   - repo: https://github.com/gitleaks/gitleaks
@@ -47,16 +47,16 @@ repos:
     hooks:
       - id: shellcheck
 EOF
-echo "Config de exemplo do pre-commit salva em: $SAMPLE"
+echo "Sample pre-commit configuration saved to: $SAMPLE"
 
 # --- Template global do git: hook do pre-commit já ativo em todo repo novo --
 TPL_DIR="$HOME/.git-template"
-echo ">>> Configurando o template global do git em $TPL_DIR"
+echo ">>> Setting up the global git template: $TPL_DIR"
 git config --global init.templateDir "$TPL_DIR"
 pre-commit init-templatedir -t pre-commit "$TPL_DIR" \
-    || echo "AVISO: não consegui inicializar o template do pre-commit."
+    || echo "WARNING: could not initialize the pre-commit template."
 
-echo ">>> Pronto! gh + pre-commit configurados."
-echo "    Em um projeto: copie o exemplo acima para .pre-commit-config.yaml."
-echo "    Para entrar no GitHub, use o botão \"Entrar no GitHub\" no card."
+echo ">>> Done! gh + pre-commit are set up."
+echo "    In a project, copy the sample above to .pre-commit-config.yaml."
+echo "    To sign in to GitHub, use the \"Sign in to GitHub\" button on the card."
 exit 0
