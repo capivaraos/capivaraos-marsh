@@ -19,6 +19,41 @@
 # gente descobrir problema de repo/GPG ja no build. As nao-criticas sao
 # tolerantes (|| ...) para nao quebrar a ISO por um solucos de rede.
 # =============================================================================
+
+# RPM Fusion release packages. A failed download ends this section without an
+# error; a package that cannot be verified or installed stops the build.
+%post --erroronfail --log=/var/log/capivaraos-post-rpmfusion.log
+FEDORA="$(rpm -E %fedora)"
+
+# Verifies an RPM Fusion release package against a keyring that holds only the
+# key with the given fingerprint. Arguments: kind, fingerprint, work directory.
+verify_release() {
+    local name="rpmfusion-$1-release" db="$3/db-$1" keys
+    local key="/usr/share/distribution-gpg-keys/rpmfusion/RPM-GPG-KEY-rpmfusion-$1-fedora-2020"
+    rpmkeys --dbpath "$db" --import "$key" || return 1
+    keys="$(LC_ALL=C rpmkeys --dbpath "$db" --list)" || return 1
+    [ "$(printf '%s\n' "$keys" | wc -l)" -eq 1 ] && [ "${keys%% *}" = "$2" ] || return 1
+    LC_ALL=C rpmkeys --dbpath "$db" -K "$3/$name.rpm" | grep -qx ".*: digests signatures OK" || return 1
+    [ "$(rpm --dbpath "$db" -qp --qf '%{NAME} %{VERSION} %{ARCH}' "$3/$name.rpm")" = "$name ${FEDORA} noarch" ]
+}
+
+work="$(mktemp -d)" || exit 1
+trap 'rm -rf "$work"' EXIT
+dnf install -y distribution-gpg-keys \
+    || { echo "WARNING: could not get the RPM Fusion keys; continuing."; exit 0; }
+for kind in free nonfree; do
+    curl -fsSL --connect-timeout 30 --max-time 300 -o "$work/rpmfusion-$kind-release.rpm" \
+      "https://mirrors.rpmfusion.org/$kind/fedora/rpmfusion-$kind-release-${FEDORA}.noarch.rpm" \
+        || { echo "WARNING: could not download the RPM Fusion packages; continuing."; exit 0; }
+done
+# Key fingerprints published at https://rpmfusion.org/keys
+{ verify_release free e9a491a3de247814e7e067eae06f8ecdd651ff2e "$work" \
+    && verify_release nonfree 79bdb88f9bbf73910fd4095b6a2af96194843c65 "$work"; } \
+    || { echo "ERROR: the RPM Fusion packages could not be verified."; exit 1; }
+dnf install -y "$work/rpmfusion-free-release.rpm" "$work/rpmfusion-nonfree-release.rpm" \
+    || { echo "ERROR: could not enable RPM Fusion."; exit 1; }
+%end
+
 %post --log=/var/log/capivaraos-post-devstation.log
 
 # ---------------------------------------------------------------------------
@@ -28,12 +63,6 @@
 # (PayloadInstallationError). Aqui o swap e explicito. Tolerante: se faltar
 # rede, a ISO ainda sai (so sem os codecs extras). VALIDAR no build.
 # ---------------------------------------------------------------------------
-echo "== [codecs] habilita RPM Fusion free+nonfree =="
-dnf install -y \
-    "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm" \
-    "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm" \
-    || echo "AVISO: rpmfusion-release falhou (sem rede no %post?)"
-
 echo "== [codecs] troca ffmpeg-free -> ffmpeg (full) =="
 dnf swap -y ffmpeg-free ffmpeg --allowerasing || echo "AVISO: swap ffmpeg falhou"
 
