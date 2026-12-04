@@ -1,6 +1,6 @@
 Name:           capivara-central
 Version:        0.3.0
-Release:        2%{?dist}.marsh
+Release:        3%{?dist}.marsh
 Summary:        COS Dev Center — CapivaraOS Marsh onboarding
 
 # The app is GPLv3; the "COS Dev" icon is a reserved trademark.
@@ -21,6 +21,8 @@ Requires:       flatpak
 Requires:       curl
 # git: global hook template of the "GitHub CLI + pre-commit" card.
 Requires:       git
+# pciutils: lspci, used by the GPU card to find the graphics card.
+Requires:       pciutils
 # podman: Open WebUI runs in a rootless container ("Dev tools" card).
 Requires:       podman
 # konsole: terminal for the interactive gh login (gh auth login).
@@ -103,6 +105,12 @@ install -Dm0644 data/org.capivaraos.Central-autostart.desktop \
 %{_sysconfdir}/skel/.config/autostart/org.capivaraos.Central.desktop
 
 %changelog
+* Tue Dec 01 2026 CapivaraOS Bot <capivaraos-bot@users.noreply.github.com> - 0.3.0-3.marsh
+- The GPU card checks the signature of the RPM Fusion release packages and
+  stops if they cannot be verified, downloaded or installed.
+- The GPU card identifies NVIDIA and AMD graphics cards by their PCI vendor
+  ID. Other graphics cards no longer get the AMD packages.
+
 * Tue Dec 01 2026 CapivaraOS Bot <capivaraos-bot@users.noreply.github.com> - 0.3.0-2.marsh
 - Installation steps are in English, with a Brazilian Portuguese translation,
   and follow the session language. Password prompts follow the system locale.

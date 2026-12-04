@@ -520,10 +520,6 @@ msgid "Enabling RPM Fusion (free + nonfree) for the NVIDIA driver + CUDA"
 msgstr "Habilitando RPM Fusion (free + nonfree) para o driver NVIDIA + CUDA"
 
 msgctxt "log"
-msgid "WARNING: RPM Fusion may already be enabled; continuing."
-msgstr "AVISO: RPM Fusion talvez já esteja habilitado; seguindo."
-
-msgctxt "log"
 msgid "Installing the NVIDIA driver and the CUDA libraries (may take a while)"
 msgstr "Instalando o driver NVIDIA e as bibliotecas CUDA (pode demorar)"
 
@@ -562,3 +558,19 @@ msgstr "ERRO: capivaraos-upgrade não encontrado:"
 msgctxt "log"
 msgid "usage: upgrade-system download|reboot"
 msgstr "uso: upgrade-system download|reboot"
+
+msgctxt "log"
+msgid "ERROR: could not get the RPM Fusion keys."
+msgstr "ERRO: não consegui obter as chaves do RPM Fusion."
+
+msgctxt "log"
+msgid "ERROR: could not download the RPM Fusion packages."
+msgstr "ERRO: não consegui baixar os pacotes do RPM Fusion."
+
+msgctxt "log"
+msgid "ERROR: the RPM Fusion packages could not be verified."
+msgstr "ERRO: não consegui verificar os pacotes do RPM Fusion."
+
+msgctxt "log"
+msgid "ERROR: could not enable RPM Fusion."
+msgstr "ERRO: não consegui habilitar o RPM Fusion."
