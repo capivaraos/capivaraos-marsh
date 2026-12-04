@@ -18,7 +18,7 @@ Version:        2.0.1
 # compartilham ~/rpmbuild, entao sem ele duas spins na mesma Version-Release
 # geram nomes de arquivo identicos -- ja causou dois incidentes (ver BUG-30).
 # Com o sufixo a colisao e impossivel por construcao.
-Release:        1%{?dist}.marsh
+Release:        2%{?dist}.marsh
 # Rotulo de pre-release (alphaN) no os-release/issue/VARIANT. As strings abaixo
 # usam a condicional "cos_label" (ver reference osrelease_alpha_label): se o
 # macro cos_label estiver DEFINIDO, elas viram "2.0.0 (<valor>, preview)"; se
@@ -1363,14 +1363,14 @@ plymouth-set-default-theme capivaraos >/dev/null 2>&1 || true
 # prevalece independente da ordem de instalacao dos pacotes.
 cat > %{_sysconfdir}/os-release << 'EOF'
 NAME="CapivaraOS"
-VERSION="Marsh 2.0.0%{?cos_label: (%{cos_label}, preview)}"
+VERSION="Marsh 2.0.1%{?cos_label: (%{cos_label}, preview)}"
 RELEASE_TYPE=stable
 ID=capivaraos
 ID_LIKE=fedora
 VERSION_ID=45
 VERSION_CODENAME=marsh
 PLATFORM_ID="platform:f45"
-PRETTY_NAME="CapivaraOS Marsh 2.0.0%{?cos_label: (%{cos_label}, preview)}"
+PRETTY_NAME="CapivaraOS Marsh 2.0.1%{?cos_label: (%{cos_label}, preview)}"
 ANSI_COLOR="0;32"
 LOGO=capivaraos-logo
 CPE_NAME="cpe:/o:capivaraos:capivaraos:45"
@@ -1383,24 +1383,24 @@ REDHAT_BUGZILLA_PRODUCT="Fedora"
 REDHAT_BUGZILLA_PRODUCT_VERSION=45
 REDHAT_SUPPORT_PRODUCT="Fedora"
 REDHAT_SUPPORT_PRODUCT_VERSION=45
-VARIANT="Marsh 2.0.0%{?cos_label: (%{cos_label}, preview)}"
+VARIANT="Marsh 2.0.1%{?cos_label: (%{cos_label}, preview)}"
 VARIANT_ID=marsh
 EOF
 
 cat > %{_sysconfdir}/issue << 'EOF'
-CapivaraOS Marsh 2.0.0%{?cos_label: (%{cos_label}, preview)} \n \l
+CapivaraOS Marsh 2.0.1%{?cos_label: (%{cos_label}, preview)} \n \l
 
 EOF
 
 cat > %{_sysconfdir}/issue.net << 'EOF'
-CapivaraOS Marsh 2.0.0%{?cos_label: (%{cos_label}, preview)}
+CapivaraOS Marsh 2.0.1%{?cos_label: (%{cos_label}, preview)}
 EOF
 
 install -d %{_sysconfdir}/xdg
 cat > %{_sysconfdir}/xdg/kcm-about-distrorc << 'EOF'
 [General]
 LogoPath=capivaraos-full-logo
-Variant=Marsh 2.0.0%{?cos_label: (%{cos_label}, preview)}
+Variant=Marsh 2.0.1%{?cos_label: (%{cos_label}, preview)}
 Website=https://capivaraos.org
 UseOSReleaseVersion=true
 EOF
@@ -1454,14 +1454,14 @@ done
 grep -q '^NAME="CapivaraOS"' %{_prefix}/lib/os-release 2>/dev/null && exit 0
 cat > %{_sysconfdir}/os-release << 'EOF'
 NAME="CapivaraOS"
-VERSION="Marsh 2.0.0%{?cos_label: (%{cos_label}, preview)}"
+VERSION="Marsh 2.0.1%{?cos_label: (%{cos_label}, preview)}"
 RELEASE_TYPE=stable
 ID=capivaraos
 ID_LIKE=fedora
 VERSION_ID=45
 VERSION_CODENAME=marsh
 PLATFORM_ID="platform:f45"
-PRETTY_NAME="CapivaraOS Marsh 2.0.0%{?cos_label: (%{cos_label}, preview)}"
+PRETTY_NAME="CapivaraOS Marsh 2.0.1%{?cos_label: (%{cos_label}, preview)}"
 ANSI_COLOR="0;32"
 LOGO=capivaraos-logo
 CPE_NAME="cpe:/o:capivaraos:capivaraos:45"
@@ -1474,17 +1474,17 @@ REDHAT_BUGZILLA_PRODUCT="Fedora"
 REDHAT_BUGZILLA_PRODUCT_VERSION=45
 REDHAT_SUPPORT_PRODUCT="Fedora"
 REDHAT_SUPPORT_PRODUCT_VERSION=45
-VARIANT="Marsh 2.0.0%{?cos_label: (%{cos_label}, preview)}"
+VARIANT="Marsh 2.0.1%{?cos_label: (%{cos_label}, preview)}"
 VARIANT_ID=marsh
 EOF
 
 cat > %{_sysconfdir}/issue << 'EOF'
-CapivaraOS Marsh 2.0.0%{?cos_label: (%{cos_label}, preview)} \n \l
+CapivaraOS Marsh 2.0.1%{?cos_label: (%{cos_label}, preview)} \n \l
 
 EOF
 
 cat > %{_sysconfdir}/issue.net << 'EOF'
-CapivaraOS Marsh 2.0.0%{?cos_label: (%{cos_label}, preview)}
+CapivaraOS Marsh 2.0.1%{?cos_label: (%{cos_label}, preview)}
 EOF
 
 for kver in $(ls /lib/modules 2>/dev/null); do
@@ -1591,10 +1591,14 @@ sed -i -E \
 %{_datadir}/cockpit/branding/capivaraos/
 
 %changelog
+* Thu Dec 03 2026 CapivaraOS <contato@capivaraos.org> - 2.0.1-2.marsh
+- Set the system version to 2.0.1 in os-release, issue and the About dialog.
+
 * Mon Nov 09 2026 CapivaraOS <contato@capivaraos.org> - 2.0.1-1.marsh
-- Wallpapers movidos para o pacote capivaraos-wallpapers (PROD-187).
-- Nada muda na area de trabalho: mesmos wallpapers, mesmos caminhos, imagens
-  inalteradas. O dnf instala os dois pacotes na mesma transacao.
+- Move the wallpapers to the capivaraos-wallpapers package.
+- Nothing changes on the desktop: same wallpapers, same paths, unchanged
+  images. dnf installs both packages in the same transaction.
+
 * Tue Nov 03 2026 CapivaraOS Project <capivaraos-bot@users.noreply.github.com> - 2.0.0-3
 - Hostname da marca: drop-in /etc/NetworkManager/conf.d/00-capivaraos-hostname.conf
   com hostname-mode=none. O sistema instalado nascia "dp@localhost-live": o
