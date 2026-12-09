@@ -5,7 +5,7 @@ sobre o **Fedora 45** (Plasma 6.8) com as ferramentas oficiais do projeto
 Fedora: `kickstart` + `livemedia-creator` (lorax) para a imagem, e **Anaconda**
 como instalador.
 
-Este repositório é a **Série 2** (2.0.0). A Série 1, baseada no Fedora 44, está
+Este repositório é a **Série 2** (2.0.1). A Série 1, baseada no Fedora 44, está
 congelada em [`capivaraos-marsh-fedora`](https://github.com/capivaraos/capivaraos-marsh-fedora).
 Antes disso o Marsh nasceu como remix Debian 13/trixie com live-build e
 Calamares — essa encarnação foi aposentada e não tem mais repositório.
@@ -76,7 +76,7 @@ cd rpm
 ./build-rpm.sh
 ```
 
-Isso gera `~/rpmbuild/RPMS/noarch/capivaraos-branding-2.0.0-*.noarch.rpm`.
+Isso gera `~/rpmbuild/RPMS/noarch/capivaraos-branding-2.0.1-*.noarch.rpm`.
 
 > O script já foi validado executando a lógica de `%build`/`%install` da spec
 > diretamente (sem `rpmbuild`, que ainda não estava instalado nesta máquina) —
@@ -125,12 +125,12 @@ python3 ks-flatten.py capivaraos-marsh.ks > /var/tmp/capivaraos-marsh-flat.ks
 sudo livemedia-creator --ks=/var/tmp/capivaraos-marsh-flat.ks \
     --no-virt --resultdir=/var/tmp/capivaraos-marsh-result \
     --project="CapivaraOS Marsh" --make-iso --iso-only \
-    --iso-name=CapivaraOS-Marsh-2.0.0-x86_64.iso \
-    --volid="CapivaraOS Marsh 2.0.0" --variant="CapivaraOS Marsh" \
+    --iso-name=CapivaraOS-Marsh-2.0.1-x86_64.iso \
+    --volid="CapivaraOS Marsh 2.0.1" --variant="CapivaraOS Marsh" \
     --releasever=44
 ```
 
-A ISO final fica em `/var/tmp/capivaraos-marsh-result/CapivaraOS-Marsh-2.0.0-x86_64.iso`.
+A ISO final fica em `/var/tmp/capivaraos-marsh-result/CapivaraOS-Marsh-2.0.1-x86_64.iso`.
 
 Logs úteis em caso de problema:
 - `/var/tmp/capivaraos-marsh-result/*.log` (logs do `livemedia-creator`/lorax)
@@ -141,7 +141,7 @@ Logs úteis em caso de problema:
 
 ```bash
 qemu-system-x86_64 -m 4096 -enable-kvm \
-    -cdrom /var/tmp/capivaraos-marsh-result/CapivaraOS-Marsh-2.0.0-x86_64.iso
+    -cdrom /var/tmp/capivaraos-marsh-result/CapivaraOS-Marsh-2.0.1-x86_64.iso
 ```
 
 ## Limitações conhecidas
